@@ -1,0 +1,3011 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuestLife 5.0 — Grandmaster Rotina RPG</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts: Cinzel (RPG) & Inter (UI) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        rpg: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        mythic: {
+                            bg: '#07060c',
+                            card: '#110f1d',
+                            cardHover: '#181529',
+                            border: '#25213b',
+                            purple: '#8b5cf6',
+                            gold: '#f59e0b',
+                            emerald: '#10b981',
+                            crimson: '#ef4444',
+                            cyan: '#06b6d4'
+                        }
+                    },
+                    animation: {
+                        'float-dmg': 'floatDmg 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
+                        'levitate': 'levitate 3.2s ease-in-out infinite',
+                        'glow-pulse': 'glowPulse 2.5s infinite'
+                    },
+                    keyframes: {
+                        floatDmg: {
+                            '0%': { opacity: '1', transform: 'translateY(0) scale(0.85)' },
+                            '25%': { opacity: '1', transform: 'translateY(-22px) scale(1.15)' },
+                            '100%': { opacity: '0', transform: 'translateY(-68px) scale(0.95)' }
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-7px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(7px, 0, 0)' }
+                        },
+                        levitate: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' }
+                        },
+                        glowPulse: {
+                            '0%, 100%': { boxShadow: '0 0 14px rgba(139, 92, 246, 0.3)' },
+                            '50%': { boxShadow: '0 0 28px rgba(139, 92, 246, 0.75)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at 15% 0%, #161030 0%, #07060c 60%);
+            color: #f8fafc;
+            overflow-x: hidden;
+            transition: background 0.5s ease;
+        }
+        /* Temas Desbloqueáveis da Loja */
+        body { --scene-glow: rgba(139,92,246,.18); --scene-edge: rgba(139,92,246,.24); --scene-card: rgba(17,15,29,.88); background-attachment: fixed; position:relative; }
+        body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.72; background:radial-gradient(ellipse at 50% 110%, var(--scene-glow), transparent 58%), repeating-linear-gradient(135deg, transparent 0 90px, rgba(255,255,255,.012) 91px 92px); }
+        body.theme-abyss { --scene-glow:rgba(14,165,233,.26); --scene-edge:rgba(34,211,238,.35); background:radial-gradient(ellipse at 12% 8%,#075985 0%,transparent 38%),radial-gradient(ellipse at 88% 75%,#0e7490 0%,transparent 34%),linear-gradient(160deg,#020617 0%,#082f49 48%,#020617 100%); }
+        body.theme-crimson { --scene-glow:rgba(244,63,94,.24); --scene-edge:rgba(251,113,133,.35); background:radial-gradient(ellipse at 85% 5%,#9f1239 0%,transparent 35%),radial-gradient(ellipse at 10% 85%,#7f1d1d 0%,transparent 42%),linear-gradient(145deg,#09040a,#2b0714 52%,#09040a); }
+        body.theme-emerald { --scene-glow:rgba(16,185,129,.23); --scene-edge:rgba(52,211,153,.34); background:radial-gradient(ellipse at 15% 15%,#065f46 0%,transparent 38%),radial-gradient(ellipse at 90% 80%,#14532d 0%,transparent 38%),linear-gradient(155deg,#02120d,#052e24 55%,#020b08); }
+        body.theme-solar { --scene-glow:rgba(245,158,11,.25); --scene-edge:rgba(251,191,36,.38); background:radial-gradient(ellipse at 50% 0%,#92400e 0%,transparent 38%),radial-gradient(ellipse at 90% 90%,#713f12 0%,transparent 38%),linear-gradient(145deg,#100900,#3b2508 52%,#090604); }
+        body.theme-astral { --scene-glow:rgba(99,102,241,.3); --scene-edge:rgba(129,140,248,.4); background:radial-gradient(ellipse at 20% 10%,#312e81,transparent 42%),radial-gradient(ellipse at 85% 70%,#581c87,transparent 38%),linear-gradient(145deg,#030014,#171044 52%,#080316); }
+        body.theme-frost { --scene-glow:rgba(125,211,252,.26); --scene-edge:rgba(186,230,253,.42); background:radial-gradient(ellipse at 10% 10%,#155e75,transparent 40%),radial-gradient(ellipse at 90% 80%,#1e3a8a,transparent 38%),linear-gradient(145deg,#020617,#12304a 50%,#030712); }
+        body.theme-void { --scene-glow:rgba(217,70,239,.24); --scene-edge:rgba(232,121,249,.4); background:radial-gradient(ellipse at 80% 5%,#701a75,transparent 38%),radial-gradient(ellipse at 15% 85%,#3b0764,transparent 42%),linear-gradient(145deg,#09020e,#240b32 55%,#05020a); }
+        body.theme-ancient { --scene-glow:rgba(217,119,6,.22); --scene-edge:rgba(253,186,116,.38); background:radial-gradient(ellipse at 15% 15%,#78350f,transparent 38%),radial-gradient(ellipse at 85% 85%,#365314,transparent 38%),linear-gradient(145deg,#100b05,#29200c 55%,#080805); }
+        body.theme-abyss .bg-mythic-card, body.theme-crimson .bg-mythic-card, body.theme-emerald .bg-mythic-card, body.theme-solar .bg-mythic-card, body.theme-astral .bg-mythic-card, body.theme-frost .bg-mythic-card, body.theme-void .bg-mythic-card, body.theme-ancient .bg-mythic-card { background:var(--scene-card); border-color:var(--scene-edge); box-shadow:0 12px 40px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.025); }
+        body.theme-abyss .glass-bar, body.theme-crimson .glass-bar, body.theme-emerald .glass-bar, body.theme-solar .glass-bar, body.theme-astral .glass-bar, body.theme-frost .glass-bar, body.theme-void .glass-bar, body.theme-ancient .glass-bar { background:rgba(3,8,18,.78); border-color:var(--scene-edge); }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #07060c; }
+        ::-webkit-scrollbar-thumb { background: #25213b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
+
+        .glass-bar {
+            background: rgba(17, 15, 29, 0.88);
+            backdrop-filter: blur(14px);
+        }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s linear;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        /* Raridades de Títulos e Relíquias */
+        .rarity-common { color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); background: rgba(148, 163, 184, 0.1); }
+        .rarity-rare { color: #38bdf8; border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
+        .rarity-epic { color: #c084fc; border-color: rgba(192, 132, 252, 0.5); background: rgba(192, 132, 252, 0.15); }
+        .rarity-legendary { color: #fbbf24; border-color: rgba(251, 191, 36, 0.6); background: linear-gradient(90deg, rgba(245,158,11,0.18), rgba(217,119,6,0.08)); box-shadow: 0 0 12px rgba(245, 158, 11, 0.2); }
+
+        /* === CAMADA VISUAL COMPLETA DOS TEMAS === */
+        body[class*="theme-"] { isolation:isolate; color:var(--ui-text,#f8fafc); background-attachment:fixed!important; }
+        body.theme-abyss { --ui-bg:#03131d; --ui-card:rgba(5,31,45,.91); --ui-card2:rgba(3,22,34,.94); --ui-border:rgba(34,211,238,.38); --ui-accent:#22d3ee; --ui-accent-rgb:34,211,238; --ui-text:#e0f7ff; --ui-muted:#9ac6d6; --scene-card:rgba(5,31,45,.91); }
+        body.theme-crimson { --ui-bg:#1a0710; --ui-card:rgba(53,10,25,.92); --ui-card2:rgba(31,6,17,.95); --ui-border:rgba(251,113,133,.38); --ui-accent:#fb7185; --ui-accent-rgb:251,113,133; --ui-text:#fff0f3; --ui-muted:#d7a3b0; --scene-card:rgba(53,10,25,.92); }
+        body.theme-emerald { --ui-bg:#031810; --ui-card:rgba(5,43,29,.92); --ui-card2:rgba(2,27,18,.95); --ui-border:rgba(52,211,153,.38); --ui-accent:#34d399; --ui-accent-rgb:52,211,153; --ui-text:#e8fff4; --ui-muted:#9ccdb5; --scene-card:rgba(5,43,29,.92); }
+        body.theme-solar { --ui-bg:#241400; --ui-card:rgba(92,54,5,.91); --ui-card2:rgba(54,31,3,.95); --ui-border:rgba(253,186,52,.58); --ui-accent:#fbbf24; --ui-accent-rgb:251,191,36; --ui-text:#fff8dc; --ui-muted:#f1d99b; --scene-card:rgba(92,54,5,.91); }
+        body.theme-astral { --ui-bg:#0a0625; --ui-card:rgba(34,23,82,.91); --ui-card2:rgba(18,12,51,.95); --ui-border:rgba(165,180,252,.4); --ui-accent:#a5b4fc; --ui-accent-rgb:165,180,252; --ui-text:#f0efff; --ui-muted:#b9b5e2; --scene-card:rgba(34,23,82,.91); }
+        body.theme-frost { --ui-bg:#061725; --ui-card:rgba(17,54,77,.91); --ui-card2:rgba(7,32,52,.95); --ui-border:rgba(186,230,253,.48); --ui-accent:#bae6fd; --ui-accent-rgb:186,230,253; --ui-text:#f0fbff; --ui-muted:#b4d5e5; --scene-card:rgba(17,54,77,.91); }
+        body.theme-void { --ui-bg:#16051d; --ui-card:rgba(57,13,67,.92); --ui-card2:rgba(31,7,41,.95); --ui-border:rgba(232,121,249,.42); --ui-accent:#e879f9; --ui-accent-rgb:232,121,249; --ui-text:#fff0ff; --ui-muted:#d4a5dc; --scene-card:rgba(57,13,67,.92); }
+        body.theme-ancient { --ui-bg:#171306; --ui-card:rgba(62,49,16,.93); --ui-card2:rgba(35,29,10,.96); --ui-border:rgba(217,170,95,.48); --ui-accent:#d9aa5f; --ui-accent-rgb:217,170,95; --ui-text:#fff6df; --ui-muted:#d6c49e; --scene-card:rgba(62,49,16,.93); }
+        body[class*="theme-"]::before { opacity:.9; background:radial-gradient(ellipse at 50% 0%,rgba(var(--ui-accent-rgb),.22),transparent 52%),radial-gradient(ellipse at 50% 100%,var(--scene-glow),transparent 62%),repeating-linear-gradient(135deg,transparent 0 100px,rgba(255,255,255,.018) 101px 102px); }
+        body[class*="theme-"] .bg-mythic-card { background:var(--ui-card)!important; border-color:var(--ui-border)!important; box-shadow:0 14px 38px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.045); backdrop-filter:blur(12px); }
+        body[class*="theme-"] .bg-mythic-bg { background:var(--ui-card2)!important; }
+        body[class*="theme-"] .border-mythic-border { border-color:var(--ui-border)!important; }
+        body[class*="theme-"] .glass-bar { background:var(--ui-card2)!important; border-color:var(--ui-border)!important; backdrop-filter:blur(18px); box-shadow:0 8px 30px rgba(0,0,0,.25); }
+        body[class*="theme-"] input, body[class*="theme-"] select, body[class*="theme-"] textarea { background:var(--ui-card2)!important; border-color:var(--ui-border)!important; color:var(--ui-text)!important; }
+        body[class*="theme-"] .nav-tab-btn.bg-mythic-purple, body[class*="theme-"] .qf-btn.bg-mythic-purple, body[class*="theme-"] .ach-filter-btn.bg-purple-600, body[class*="theme-"] .art-filter-btn.bg-cyan-600 { background:linear-gradient(135deg,var(--ui-accent),rgba(var(--ui-accent-rgb),.68))!important; color:#211605!important; box-shadow:0 5px 20px rgba(var(--ui-accent-rgb),.22); }
+        body[class*="theme-"] .text-purple-300, body[class*="theme-"] .text-purple-400, body[class*="theme-"] .text-indigo-300, body[class*="theme-"] .text-cyan-300 { color:var(--ui-accent)!important; }
+        body[class*="theme-"] .border-purple-500\/30, body[class*="theme-"] .border-purple-500\/40, body[class*="theme-"] .border-indigo-500\/30 { border-color:var(--ui-border)!important; }
+        body[class*="theme-"] .shadow-purple-600\/25, body[class*="theme-"] .shadow-purple-600\/20 { --tw-shadow-color:rgba(var(--ui-accent-rgb),.22)!important; }
+        body[class*="theme-"] .tab-section > div, body[class*="theme-"] aside > section { transition:background .45s ease,border-color .45s ease,box-shadow .45s ease; }
+        body[class*="theme-"] button { transition:background-color .25s,border-color .25s,box-shadow .25s,filter .25s; }
+        body[class*="theme-"] button:hover:not(:disabled) { filter:brightness(1.12); }
+        body[class*="theme-"] .progress-ring__circle { color:var(--ui-accent)!important; }
+        body[class*="theme-"] ::-webkit-scrollbar-track { background:var(--ui-bg); }
+        body[class*="theme-"] ::-webkit-scrollbar-thumb { background:var(--ui-accent); }
+        body.theme-solar::after { content:""; position:fixed; z-index:-1; pointer-events:none; width:min(58vw,560px); height:min(58vw,560px); min-width:300px; min-height:300px; top:-190px; right:-155px; border-radius:50%; opacity:.7; background:radial-gradient(circle,rgba(255,255,220,.98) 0 4%,#fff1a8 5% 9%,#fbbf24 12% 19%,rgba(245,158,11,.48) 25%,transparent 66%),conic-gradient(from 0deg,transparent 0 7deg,rgba(255,224,130,.24) 8deg 11deg,transparent 12deg 22deg,rgba(255,244,190,.2) 23deg 26deg,transparent 27deg 40deg); mask-image:radial-gradient(circle,transparent 0 17%,#000 20% 65%,transparent 76%); animation:solar-rays 42s linear infinite; filter:blur(.4px) drop-shadow(0 0 45px rgba(251,191,36,.5)); }
+        body.theme-solar { background:radial-gradient(ellipse at 82% 8%,#fbbf24 0%,rgba(217,119,6,.62) 13%,transparent 38%),radial-gradient(ellipse at 10% 95%,#854d0e 0%,transparent 38%),linear-gradient(145deg,#3b2105 0%,#8a520b 42%,#3b2206 100%)!important; }
+        body.theme-solar .bg-mythic-card { background:linear-gradient(145deg,rgba(112,68,8,.94),rgba(65,38,5,.96))!important; border-color:rgba(253,204,91,.68)!important; box-shadow:0 14px 42px rgba(30,17,0,.32),inset 0 1px rgba(255,236,174,.14),0 0 22px rgba(245,158,11,.1); }
+        body.theme-solar .bg-mythic-bg { background:linear-gradient(135deg,rgba(68,41,5,.96),rgba(45,27,3,.98))!important; }
+        body.theme-solar .glass-bar { background:rgba(54,32,4,.88)!important; }
+        body.theme-solar .text-white { color:#fff8df!important; }
+        body.theme-solar .text-gray-400, body.theme-solar .text-gray-500 { color:#e7cc91!important; }
+        body.theme-solar .border-mythic-border { border-color:rgba(253,204,91,.5)!important; }
+        body.theme-solar .bg-mythic-purple, body.theme-solar .bg-indigo-600, body.theme-solar .bg-purple-600 { background:linear-gradient(135deg,#facc15,#d97706)!important; color:#2b1700!important; }
+        body.theme-solar .text-purple-300, body.theme-solar .text-purple-400, body.theme-solar .text-indigo-300 { color:#fde68a!important; }
+        @keyframes solar-rays { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+        @media (prefers-reduced-motion:reduce) { body.theme-solar::after { animation:none; } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-mythic-purple selection:text-white">
+
+    <!-- ===================================================================== -->
+    <!-- SPLASH SCREEN / TELA DE CARREGAMENTO INICIAL                          -->
+    <!-- ===================================================================== -->
+    <div id="splash-screen" class="fixed inset-0 z-[100] bg-mythic-bg flex flex-col items-center justify-center transition-opacity duration-700">
+        <div class="relative flex flex-col items-center text-center p-6">
+            <!-- Logo Animada com Efeito de Brilho -->
+            <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-violet-600 via-purple-700 to-amber-600 flex items-center justify-center shadow-2xl shadow-purple-600/50 border-2 border-purple-400/40 animate-levitate mb-6">
+                <i data-lucide="crown" class="w-12 h-12 text-white"></i>
+            </div>
+            
+            <h1 class="font-rpg font-black text-3xl sm:text-4xl tracking-wider bg-gradient-to-r from-white via-purple-200 to-amber-300 bg-clip-text text-transparent mb-2">
+                QuestLife
+            </h1>
+            <p class="text-xs sm:text-sm text-gray-400 font-semibold tracking-widest uppercase mb-8">
+                Grandmaster Rotina RPG 5.0
+            </p>
+
+            <!-- Barra de Progresso de Carregamento -->
+            <div class="w-48 h-1.5 bg-mythic-card rounded-full overflow-hidden border border-mythic-border">
+                <div id="splash-bar" class="h-full bg-gradient-to-r from-violet-600 via-purple-500 to-amber-400 rounded-full transition-all duration-1000" style="width: 0%"></div>
+            </div>
+            <p class="text-[11px] text-gray-500 mt-3 animate-pulse">Carregando reino e relíquias...</p>
+        </div>
+    </div>
+
+    <!-- Camada de Efeitos Flutuantes -->
+    <div id="floating-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+    <!-- Container de Notificações (Toasts) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- BANNER DE INSPEÇÃO DE AMIGO (QUANDO ABERTO VIA LINK COMPARTILHADO)    -->
+    <!-- ===================================================================== -->
+    <div id="friend-showcase-banner" class="hidden bg-gradient-to-r from-indigo-950 via-purple-950 to-amber-950 border-b border-amber-500/40 px-4 py-3 z-40">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">👀</span>
+                <div>
+                    <p class="text-xs sm:text-sm font-bold text-amber-300">Você recebeu o Perfil de Herói de um amigo!</p>
+                    <p class="text-[11px] text-gray-300">Inspecione os títulos, relíquias e conquistas dele ou comece sua própria jornada do zero.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openFriendInspectorModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-extrabold text-xs transition shadow-lg">
+                    Ver Perfil do Amigo
+                </button>
+                <button onclick="dismissFriendBanner()" class="px-2.5 py-1.5 rounded-xl bg-black/30 hover:bg-black/50 text-gray-300 text-xs">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER SUPERIOR                                                       -->
+    <!-- ===================================================================== -->
+    <header class="glass-bar border-b border-mythic-border sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Logo & Versão -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 via-purple-700 to-amber-600 flex items-center justify-center shadow-lg shadow-purple-600/30 border border-purple-400/30">
+                    <i data-lucide="crown" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-rpg font-black text-lg sm:text-2xl tracking-wider bg-gradient-to-r from-white via-purple-200 to-amber-300 bg-clip-text text-transparent">
+                            QuestLife
+                        </h1>
+                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40">
+                            5.0 Grandmaster
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-gray-400 hidden sm:block">Comece do zero. Conquiste 35 títulos. Colecione 35 relíquias.</p>
+                </div>
+            </div>
+
+            <!-- Moedas, Fragmentos, Streak & Ações -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <!-- Streak -->
+                <div class="flex items-center gap-1 bg-mythic-bg px-2.5 py-1.5 rounded-full border border-orange-500/30" title="Ofensiva (Dias seguidos)">
+                    <span class="text-xs sm:text-sm">🔥</span>
+                    <span id="hdr-streak" class="font-extrabold text-orange-400 text-xs sm:text-sm">0</span>
+                </div>
+
+                <!-- Ouro -->
+                <div class="flex items-center gap-1.5 bg-mythic-bg px-2.5 py-1.5 rounded-full border border-amber-500/30" title="Moedas de Ouro">
+                    <span class="text-xs sm:text-sm">🪙</span>
+                    <span id="hdr-gold" class="font-extrabold text-amber-400 text-xs sm:text-sm">0</span>
+                </div>
+
+                <!-- Fragmentos de Chefe (Para Forjar Relíquias) -->
+                <div class="flex items-center gap-1.5 bg-mythic-bg px-2.5 py-1.5 rounded-full border border-cyan-500/30" title="Fragmentos Míticos (Dropam de Chefes e Missões Difíceis)">
+                    <span class="text-xs sm:text-sm">💎</span>
+                    <span id="hdr-shards" class="font-extrabold text-cyan-400 text-xs sm:text-sm">0</span>
+                </div>
+
+                <!-- Botão Compartilhar Perfil -->
+                <button onclick="openShareModal()" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-purple-600/25 transition" title="Compartilhar seu Perfil com Amigos">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                    <span class="hidden md:inline">Compartilhar Perfil</span>
+                </button>
+
+                <!-- Botão Som -->
+                <button onclick="toggleSound()" id="btn-sound" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-mythic-bg hover:bg-gray-800 text-purple-300 border border-mythic-border flex items-center justify-center transition" title="Som SFX">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Botão Backup JSON & Resetar Progresso -->
+                <button onclick="openModal('modal-backup')" class="px-2.5 h-8 sm:h-9 rounded-full bg-mythic-bg hover:bg-gray-800 text-gray-300 border border-mythic-border flex items-center gap-1.5 text-xs transition" title="Salvar, Carregar ou Resetar Progresso">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span class="hidden xl:inline">Resetar / Save</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CONTAINER PRINCIPAL                                                   -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- ================================================================= -->
+        <!-- COLUNA ESQUERDA: HERÓI, TÍTULO EQUIPADO, PET, CHEFE & POMODORO    -->
+        <!-- ================================================================= -->
+        <aside class="lg:col-span-4 flex flex-col gap-5">
+
+            <!-- 1. CARTÃO DO HERÓI -->
+            <section class="bg-mythic-card rounded-2xl p-5 border border-mythic-border shadow-xl relative overflow-hidden">
+                <div class="absolute -top-20 -right-20 w-44 h-44 bg-purple-600/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="flex items-center gap-4">
+                    <!-- Avatar Totalmente Limpo (Suporta Emoji ou Foto) -->
+                    <div onclick="openModal('modal-profile')" class="w-20 h-20 rounded-2xl bg-gradient-to-b from-gray-800 to-mythic-bg border-2 border-mythic-purple animate-glow-pulse flex items-center justify-center text-5xl shrink-0 cursor-pointer group overflow-hidden" title="Clique para editar seu Herói">
+                        <span id="hero-avatar" class="group-hover:scale-110 transition-transform select-none w-full h-full flex items-center justify-center">⚔️</span>
+                    </div>
+
+                    <!-- Nome, Título Equipado, Nível, Classe & Pontos de Talento -->
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                            <h2 id="hero-name" class="font-bold text-lg text-white truncate">Aventureiro</h2>
+                            <button onclick="openModal('modal-profile')" class="text-gray-400 hover:text-white p-1" title="Editar Herói">
+                                <i data-lucide="user-cog" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Título Equipado -->
+                        <div class="mt-1">
+                            <span id="hero-equipped-title" onclick="switchTab('achievements')" class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-md border rarity-common cursor-pointer hover:opacity-90 transition" title="Clique para equipar ou desbloquear títulos">
+                                🏴 Sem Título
+                            </span>
+                        </div>
+
+                        <!-- Nível, Classe & Pontos de Talento -->
+                        <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                            <span id="hero-level-pill" class="text-[11px] font-black text-white bg-mythic-purple px-2 py-0.5 rounded border border-purple-400/50">
+                                Nível 1
+                            </span>
+                            <span id="hero-class-badge" class="text-[11px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded border border-purple-500/30">
+                                ⚔️ Guerreiro
+                            </span>
+                            <button onclick="switchTab('skills')" id="hero-sp-badge" class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-2 py-0.5 rounded border border-emerald-500/30 transition">
+                                0 PT
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de XP -->
+                <div class="mt-5">
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span class="text-gray-400">Experiência</span>
+                        <span id="hero-xp-text" class="text-purple-300">0 / 100 XP</span>
+                    </div>
+                    <div class="w-full h-3 bg-mythic-bg rounded-full overflow-hidden p-0.5 border border-mythic-border">
+                        <div id="hero-xp-bar" class="h-full bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Companheiro Mascote Ativo -->
+                <div class="mt-4 pt-4 border-t border-mythic-border">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                            🐾 Mascote Companheiro
+                        </span>
+                        <span id="pet-level-label" class="text-[11px] font-bold text-gray-400">Nenhum</span>
+                    </div>
+                    <div id="pet-box-container" class="bg-mythic-bg/90 border border-mythic-border rounded-xl p-3 flex items-center justify-between gap-2.5">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+
+                <!-- Resumo de Bônus Passivos Totais -->
+                <div class="mt-3 pt-3 border-t border-mythic-border">
+                    <div class="flex items-center justify-between text-[10px] text-gray-400 uppercase font-bold mb-1.5">
+                        <span>Bônus Passivos Ativos</span>
+                        <span id="active-artifacts-mini" class="text-cyan-400">0/35 Relíquias</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5 text-center">
+                        <div class="bg-mythic-bg/70 rounded-lg py-1.5 border border-mythic-border">
+                            <div class="text-[9px] text-gray-500">XP</div>
+                            <div id="total-xp-bonus" class="text-xs font-extrabold text-purple-400">+0%</div>
+                        </div>
+                        <div class="bg-mythic-bg/70 rounded-lg py-1.5 border border-mythic-border">
+                            <div class="text-[9px] text-gray-500">DANO</div>
+                            <div id="total-dmg-bonus" class="text-xs font-extrabold text-rose-400">+0%</div>
+                        </div>
+                        <div class="bg-mythic-bg/70 rounded-lg py-1.5 border border-mythic-border">
+                            <div class="text-[9px] text-gray-500">OURO</div>
+                            <div id="total-gold-bonus" class="text-xs font-extrabold text-amber-400">+0%</div>
+                        </div>
+                        <div class="bg-mythic-bg/70 rounded-lg py-1.5 border border-mythic-border">
+                            <div class="text-[9px] text-gray-500">CRÍTICO</div>
+                            <div id="total-crit-bonus" class="text-xs font-extrabold text-cyan-400">5%</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. CHEFE DA ARENA -->
+            <section id="boss-card" class="bg-mythic-card rounded-2xl p-5 border border-rose-900/50 shadow-xl relative overflow-hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                        💀 Chefe • <span id="boss-stage">Chefe 1 / 100</span>
+                    </span>
+                    <button onclick="openBossRenameModal()" class="text-xs text-gray-400 hover:text-white transition" title="Renomear Chefe">
+                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3.5 mb-3.5">
+                    <div id="boss-emoji" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-950 to-mythic-bg border border-rose-500/40 flex items-center justify-center text-4xl shrink-0 animate-levitate">
+                        🐉
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="boss-name" class="font-rpg font-bold text-base text-white truncate">Dragão da Procrastinação</h3>
+                        <p class="text-xs text-gray-400 mt-0.5">Conclua tarefas para causar dano e dropar relíquias!</p>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-rose-300">Vida do Chefe</span>
+                        <span id="boss-hp-text" class="text-rose-400">350 / 350 HP</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-mythic-bg rounded-full overflow-hidden p-0.5 border border-rose-950">
+                        <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-red-700 via-rose-600 to-orange-500 rounded-full transition-all duration-300" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <div class="mt-3 flex items-center justify-between text-[11px] text-gray-400 bg-mythic-bg/80 px-3 py-2 rounded-xl border border-mythic-border">
+                    <span>Saque de Vitória:</span>
+                    <span id="boss-rewards-text" class="text-amber-400 font-bold">+140 🪙 • +160 XP • +2 💎</span>
+                </div>
+            </section>
+
+            <!-- 3. TIMER POMODORO CIRCULAR -->
+            <section class="bg-mythic-card rounded-2xl p-5 border border-indigo-900/50 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-sm text-indigo-300 flex items-center gap-2">
+                        ⏱️ Ritual de Foco (Pomodoro)
+                    </h3>
+                    <span id="pomo-reward-tag" class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                        +45 XP • +22 🪙
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 bg-mythic-bg p-1 rounded-xl border border-mythic-border mb-4">
+                    <button onclick="setPomoMode(25, 'focus')" id="pomo-btn-25" class="pomo-mode-btn py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">25m Foco</button>
+                    <button onclick="setPomoMode(50, 'epic')" id="pomo-btn-50" class="pomo-mode-btn py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition">50m Épico</button>
+                    <button onclick="setPomoMode(5, 'break')" id="pomo-btn-5" class="pomo-mode-btn py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition">5m Pausa</button>
+                </div>
+
+                <div class="relative w-36 h-36 mx-auto my-1 flex items-center justify-center">
+                    <svg class="w-full h-full" viewBox="0 0 120 120">
+                        <circle class="text-mythic-bg stroke-current" stroke-width="8" cx="60" cy="60" r="52" fill="transparent"></circle>
+                        <circle id="pomo-circle" class="text-indigo-500 progress-ring__circle stroke-current" stroke-width="8" stroke-linecap="round" cx="60" cy="60" r="52" fill="transparent" stroke-dasharray="326.72" stroke-dashoffset="0"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span id="pomo-display" class="font-mono font-extrabold text-2xl sm:text-3xl text-white">25:00</span>
+                        <span id="pomo-status" class="text-[10px] uppercase tracking-wider text-indigo-300 mt-0.5">Pronto</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 mt-4">
+                    <button id="pomo-toggle-btn" onclick="togglePomodoro()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-1.5">
+                        ▶ Iniciar Foco
+                    </button>
+                    <button onclick="resetPomodoro()" class="bg-mythic-bg hover:bg-gray-800 text-gray-300 border border-mythic-border p-2.5 rounded-xl transition" title="Reiniciar">
+                        🔄
+                    </button>
+                </div>
+            </section>
+        </aside>
+
+        <!-- ================================================================= -->
+        <!-- COLUNA DIREITA: NAVEGAÇÃO & ABAS DO JOGO (8 colunas)              -->
+        <!-- ================================================================= -->
+        <div class="lg:col-span-8 flex flex-col gap-5">
+
+            <!-- Barra de Navegação das 5 Abas -->
+            <nav class="bg-mythic-card p-1.5 rounded-2xl border border-mythic-border grid grid-cols-5 gap-1">
+                <button onclick="switchTab('quests')" id="tab-btn-quests" class="nav-tab-btn py-2.5 px-1 sm:px-2 rounded-xl font-bold text-[11px] sm:text-xs flex flex-col sm:flex-row items-center justify-center gap-1 transition bg-mythic-purple text-white shadow-lg shadow-purple-600/25">
+                    <span>📜</span>
+                    <span>Missões</span>
+                </button>
+                <button onclick="switchTab('achievements')" id="tab-btn-achievements" class="nav-tab-btn py-2.5 px-1 sm:px-2 rounded-xl font-bold text-[11px] sm:text-xs flex flex-col sm:flex-row items-center justify-center gap-1 transition text-gray-400 hover:text-white hover:bg-mythic-bg/60">
+                    <span>🏆</span>
+                    <span>Títulos (35)</span>
+                </button>
+                <button onclick="switchTab('artifacts')" id="tab-btn-artifacts" class="nav-tab-btn py-2.5 px-1 sm:px-2 rounded-xl font-bold text-[11px] sm:text-xs flex flex-col sm:flex-row items-center justify-center gap-1 transition text-gray-400 hover:text-white hover:bg-mythic-bg/60">
+                    <span>🏺</span>
+                    <span>Relíquias (35)</span>
+                </button>
+                <button onclick="switchTab('skills')" id="tab-btn-skills" class="nav-tab-btn py-2.5 px-1 sm:px-2 rounded-xl font-bold text-[11px] sm:text-xs flex flex-col sm:flex-row items-center justify-center gap-1 transition text-gray-400 hover:text-white hover:bg-mythic-bg/60 relative">
+                    <span>⚡</span>
+                    <span>Talentos</span>
+                    <span id="tab-sp-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span>
+                </button>
+                <button onclick="switchTab('shop')" id="tab-btn-shop" class="nav-tab-btn py-2.5 px-1 sm:px-2 rounded-xl font-bold text-[11px] sm:text-xs flex flex-col sm:flex-row items-center justify-center gap-1 transition text-gray-400 hover:text-white hover:bg-mythic-bg/60">
+                    <span>🏪</span>
+                    <span>Loja</span>
+                </button>
+            </nav>
+
+            <!-- ============================================================= -->
+            <!-- ABA 1: MISSÕES, HÁBITOS DIÁRIOS & RADAR DE METAS              -->
+            <!-- ============================================================= -->
+            <div id="tab-quests" class="tab-section flex flex-col gap-5">
+
+                <!-- Radar de Provas e Metas com Prazo -->
+                <div class="bg-mythic-card rounded-2xl p-4 sm:p-5 border border-mythic-border shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="font-bold text-sm text-amber-300 flex items-center gap-2">
+                            📅 Radar de Provas & Metas com Prazo
+                        </h3>
+                        <button onclick="openModal('modal-exam')" class="text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-lg transition">
+                            + Nova Data
+                        </button>
+                    </div>
+                    <div id="exams-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+                </div>
+
+                <!-- Formulário de Nova Missão -->
+                <div class="bg-mythic-card rounded-2xl p-5 border border-mythic-border shadow-lg">
+                    <h3 class="font-bold text-sm sm:text-base text-white mb-3 flex items-center gap-2">
+                        ✨ Criar Nova Missão ou Hábito
+                    </h3>
+                    <form onsubmit="createQuest(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-5">
+                            <input type="text" id="q-input-title" required placeholder="Ex: 20 Flexões / Estudar Física..."
+                                class="w-full bg-mythic-bg border border-mythic-border focus:border-mythic-purple rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <select id="q-input-cat" class="w-full bg-mythic-bg border border-mythic-border focus:border-mythic-purple rounded-xl px-3 py-2.5 text-sm text-white outline-none transition">
+                                <option value="Estudos">📚 Estudos</option>
+                                <option value="Calistenia">💪 Treino / Calistenia</option>
+                                <option value="Hábitos">🧠 Hábitos / Mente</option>
+                                <option value="Projetos">🚀 Projetos</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-4 flex gap-2">
+                            <select id="q-input-diff" class="w-full bg-mythic-bg border border-mythic-border focus:border-mythic-purple rounded-xl px-3 py-2.5 text-sm text-white outline-none transition">
+                                <option value="easy">🟢 Fácil (25 XP)</option>
+                                <option value="medium" selected>🟡 Médio (55 XP)</option>
+                                <option value="hard">🔴 Difícil (110 XP + 💎)</option>
+                                <option value="epic">🟣 Épico (220 XP + 💎)</option>
+                            </select>
+                            <button type="submit" class="bg-mythic-emerald hover:bg-emerald-400 text-gray-950 font-black px-4 py-2.5 rounded-xl transition shrink-0 shadow-lg shadow-emerald-600/20" title="Adicionar">
+                                +
+                            </button>
+                        </div>
+                        <div class="sm:col-span-12 pt-1">
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-gray-300 select-none">
+                                <input type="checkbox" id="q-input-daily" class="w-4 h-4 rounded accent-mythic-purple">
+                                <span>🔄 <strong>Hábito Diário Recorrente</strong> (Reseta todo dia automaticamente)</span>
+                            </label>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Hábitos Diários -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-xs uppercase tracking-wider text-purple-300">🔄 Hábitos Diários</h4>
+                        <span class="text-[11px] text-gray-500">Mantenha sua ofensiva (🔥) ativa!</span>
+                    </div>
+                    <div id="daily-habits-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- Lista de Missões -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex gap-1.5 overflow-x-auto pb-1">
+                            <button onclick="filterQuests('ALL', this)" class="qf-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-purple text-white transition">Todas</button>
+                            <button onclick="filterQuests('Estudos', this)" class="qf-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-card text-gray-400 hover:text-white border border-mythic-border transition">📚 Estudos</button>
+                            <button onclick="filterQuests('Calistenia', this)" class="qf-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-card text-gray-400 hover:text-white border border-mythic-border transition">💪 Treino</button>
+                            <button onclick="filterQuests('Hábitos', this)" class="qf-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-card text-gray-400 hover:text-white border border-mythic-border transition">🧠 Hábitos</button>
+                            <button onclick="filterQuests('Projetos', this)" class="qf-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-card text-gray-400 hover:text-white border border-mythic-border transition">🚀 Projetos</button>
+                        </div>
+                        <span id="quests-counter" class="text-xs text-gray-400">0 missões</span>
+                    </div>
+
+                    <div id="quests-container" class="flex flex-col gap-3"></div>
+                </div>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- ABA 2: 30 CONQUISTAS PROGRESSIVAS & TÍTULOS EQUIPÁVEIS        -->
+            <!-- ============================================================= -->
+            <div id="tab-achievements" class="tab-section hidden flex-col gap-5">
+                
+                <!-- Seletor de Títulos Desbloqueados -->
+                <div class="bg-mythic-card rounded-2xl p-5 border border-amber-500/30 shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-rpg font-bold text-lg text-amber-300 flex items-center gap-2">
+                                🎖️ Guarda-Roupa de Títulos
+                            </h3>
+                            <p class="text-xs text-gray-400">Supere desafios na vida real e no RPG para desbloquear até 35+ títulos exclusivos e equipar no seu perfil!</p>
+                        </div>
+                        <span id="titles-unlocked-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            0 / 35 Desbloqueados
+                        </span>
+                    </div>
+                    <div id="titles-wardrobe" class="flex flex-wrap gap-2 pt-1"></div>
+                </div>
+
+                <!-- Desafios Progressivos em Cadeia -->
+                <div class="bg-mythic-card rounded-2xl p-5 border border-mythic-border shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="font-rpg font-bold text-lg text-white flex items-center gap-2">
+                                🏆 Trilhas de Conquistas & Feitos Reais
+                            </h3>
+                            <p class="text-xs text-gray-400">Evolua degrau por degrau nas trilhas de Calistenia, Estudos, Foco e Combate!</p>
+                        </div>
+                        <button onclick="openModal('modal-custom-ach')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-gray-950 font-extrabold text-xs transition shadow-lg">
+                            + Criar Conquista Pessoal
+                        </button>
+                    </div>
+
+                    <!-- Filtros de Categoria -->
+                    <div class="flex gap-1.5 overflow-x-auto pb-3 mb-2">
+                        <button onclick="filterAchievements('ALL', this)" class="ach-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white shrink-0">Todas (35)</button>
+                        <button onclick="filterAchievements('Calistenia', this)" class="ach-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-gray-400 hover:text-white shrink-0">💪 Calistenia</button>
+                        <button onclick="filterAchievements('Estudos', this)" class="ach-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-gray-400 hover:text-white shrink-0">📚 Estudos</button>
+                        <button onclick="filterAchievements('Foco & Rotina', this)" class="ach-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-gray-400 hover:text-white shrink-0">⏱️ Foco & Rotina</button>
+                        <button onclick="filterAchievements('Combate & Coleção', this)" class="ach-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-gray-400 hover:text-white shrink-0">⚔️ Combate & Coleção</button>
+                        <button onclick="filterAchievements('Projetos', this)" class="ach-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-gray-400 hover:text-white shrink-0">🚀 Projetos</button>
+                        <button onclick="filterAchievements('Hábitos', this)" class="ach-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-gray-400 hover:text-white shrink-0">🧠 Hábitos</button>
+                        <button onclick="filterAchievements('Personalizadas', this)" class="ach-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-gray-400 hover:text-white shrink-0">⭐ Personalizadas</button>
+                    </div>
+
+                    <div id="achievements-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- ABA 3: VITRINE DE 35 RELÍQUIAS MÁGICAS & ALTAR DE FORJA       -->
+            <!-- ============================================================= -->
+            <div id="tab-artifacts" class="tab-section hidden flex-col gap-5">
+                
+                <!-- Altar de Invocação / Forja de Relíquias -->
+                <div class="bg-gradient-to-r from-indigo-950/90 via-purple-950/90 to-mythic-card rounded-2xl p-5 border border-cyan-500/40 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-4xl shrink-0 animate-levitate">
+                            🔮
+                        </div>
+                        <div>
+                            <h3 class="font-rpg font-bold text-lg text-cyan-300">Altar das 35 Relíquias Antigas</h3>
+                            <p class="text-xs text-gray-300 mt-0.5 leading-relaxed">
+                                Cada relíquia coletada concede <strong>bônus passivos permanentes</strong> (+XP, +Ouro, +Dano, +Crítico ou +Dano de Mascote). Derrote chefes ou forje aqui!
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="forgeRandomArtifact()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-gray-950 font-black text-xs sm:text-sm transition shadow-lg shadow-cyan-500/25 shrink-0 flex flex-col items-center">
+                        <span>✨ Forjar Relíquia</span>
+                        <span class="text-[11px] font-bold opacity-90">5 💎 + 80 🪙</span>
+                    </button>
+                </div>
+
+                <!-- Grade de 35 Relíquias Colecionáveis -->
+                <div class="bg-mythic-card rounded-2xl p-5 border border-mythic-border shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="font-rpg font-bold text-lg text-white">🏺 Coleção de Artefatos Mágicos</h3>
+                        <span id="artifacts-progress-text" class="text-xs font-bold text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/30">
+                            0 / 35 Coletados
+                        </span>
+                    </div>
+
+                    <!-- Filtro de Raridade das Relíquias -->
+                    <div class="flex gap-1.5 overflow-x-auto pb-3 mb-2">
+                        <button onclick="filterArtifacts('ALL', this)" class="art-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 text-white shrink-0">Todas (35)</button>
+                        <button onclick="filterArtifacts('common', this)" class="art-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-gray-300 hover:text-white shrink-0">⚪ Comuns (8)</button>
+                        <button onclick="filterArtifacts('rare', this)" class="art-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-sky-400 hover:text-white shrink-0">🔵 Raras (9)</button>
+                        <button onclick="filterArtifacts('epic', this)" class="art-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-purple-400 hover:text-white shrink-0">🟣 Épicas (9)</button>
+                        <button onclick="filterArtifacts('legendary', this)" class="art-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-amber-400 hover:text-white shrink-0">🟡 Lendárias (9)</button>
+                    </div>
+
+                    <div id="artifacts-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5"></div>
+                </div>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- ABA 4: ÁRVORE DE TALENTOS                                     -->
+            <!-- ============================================================= -->
+            <div id="tab-skills" class="tab-section hidden flex-col gap-5">
+                <div class="bg-mythic-card rounded-2xl p-5 border border-purple-500/30 shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-mythic-border">
+                        <div>
+                            <h3 class="font-rpg font-bold text-lg text-white">⚡ Árvore de Talentos</h3>
+                            <p class="text-xs text-gray-400">Cada nível ganho concede <strong class="text-emerald-400">+1 Ponto de Talento (PT)</strong>.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="bg-mythic-bg px-3.5 py-2 rounded-xl border border-emerald-500/40 text-center">
+                                <div class="text-[10px] text-gray-400 uppercase">Disponível</div>
+                                <div id="sp-available-display" class="font-black text-base text-emerald-400">0 PT</div>
+                            </div>
+                            <button onclick="resetTalentPoints()" class="text-xs text-gray-400 hover:text-rose-400 underline">
+                                Reembolsar
+                            </button>
+                        </div>
+                    </div>
+                    <div id="skills-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- ABA 5: LOJA DE MASCOTES, TEMAS & RECOMPENSAS REAIS            -->
+            <!-- ============================================================= -->
+            <div id="tab-shop" class="tab-section hidden flex-col gap-6">
+                
+                <!-- Mascotes Colecionáveis -->
+                <div class="bg-mythic-card rounded-2xl p-5 border border-mythic-border shadow-lg">
+                    <h3 class="font-rpg font-bold text-lg text-purple-300 mb-1">🐾 Santuário de Mascotes</h3>
+                    <p class="text-xs text-gray-400 mb-4">Junte moedas de ouro e adote companheiros místicos que atacam os chefes junto com você!</p>
+                    <div id="pets-shop-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- Temas Visuais do Aplicativo -->
+                <div class="bg-mythic-card rounded-2xl p-5 border border-indigo-500/30 shadow-lg">
+                    <h3 class="font-rpg font-bold text-lg text-indigo-300 mb-1">🎨 Temas Visuais & Atmosfera</h3>
+                    <p class="text-xs text-gray-400 mb-4">Cada tema transforma o cenário, os painéis, os botões, as cores e os efeitos da interface inteira.</p>
+                    <div id="themes-shop-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- Taverna: Recompensas da Vida Real -->
+                <div class="bg-mythic-card rounded-2xl p-5 border border-amber-500/30 shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-rpg font-bold text-lg text-amber-300">🍻 Taverna: Prêmios da Vida Real</h3>
+                            <p class="text-xs text-gray-400">Troque seu ouro por momentos de lazer merecidos!</p>
+                        </div>
+                        <button onclick="openModal('modal-reward')" class="text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl transition">
+                            + Novo Prêmio
+                        </button>
+                    </div>
+                    <div id="real-rewards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAIS                                                                -->
+    <!-- ===================================================================== -->
+
+    <!-- MODAL: Compartilhar Perfil com Amigos + Gerar Card PNG -->
+    <div id="modal-share" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-mythic-card border border-purple-500/40 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-rpg font-bold text-lg text-white flex items-center gap-2">
+                    🚀 Compartilhar Perfil de Herói
+                </h3>
+                <button onclick="closeModal('modal-share')" class="text-gray-400 hover:text-white text-lg">✕</button>
+            </div>
+
+            <!-- Pré-visualização do Card do Jogador -->
+            <div id="share-preview-card" class="bg-gradient-to-br from-indigo-950 via-purple-950 to-gray-950 border-2 border-amber-500/50 rounded-2xl p-5 shadow-xl mb-4 relative overflow-hidden transition-all duration-300">
+                <div class="flex items-center gap-4">
+                    <div id="share-card-avatar" class="w-16 h-16 rounded-2xl bg-black/40 border-2 border-amber-400 flex items-center justify-center text-4xl shrink-0 overflow-hidden">
+                        ⚔️
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <h4 id="share-card-name" class="font-black text-lg text-white truncate">Aventureiro</h4>
+                            <span id="share-card-lvl" class="text-xs font-black bg-purple-600 text-white px-2 py-0.5 rounded-full">NV 1</span>
+                        </div>
+                        <div id="share-card-title" class="inline-block mt-1 text-xs font-extrabold px-2.5 py-0.5 rounded border rarity-common">
+                            🏴 Sem Título
+                        </div>
+                        <p id="share-card-class" class="text-xs text-purple-300 mt-1">⚔️ Guerreiro • 🔥 0d ofensiva</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-white/10 text-center">
+                    <div class="bg-black/30 rounded-xl p-2">
+                        <div class="text-sm font-black text-amber-400" id="share-card-artifacts">0/35</div>
+                        <div class="text-[10px] text-gray-400">Relíquias</div>
+                    </div>
+                    <div class="bg-black/30 rounded-xl p-2">
+                        <div class="text-sm font-black text-emerald-400" id="share-card-achs">0</div>
+                        <div class="text-[10px] text-gray-400">Conquistas</div>
+                    </div>
+                    <div class="bg-black/30 rounded-xl p-2">
+                        <div class="text-sm font-black text-rose-400" id="share-card-bosses">0</div>
+                        <div class="text-[10px] text-gray-400">Chefes</div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-xs text-gray-300 mb-2">
+                <strong>1. Link Interativo:</strong> Mande esse link no WhatsApp para seus amigos! Eles verão seu nível, título e relíquias no celular deles:
+            </p>
+            <div class="flex gap-2 mb-4">
+                <input type="text" id="share-url-input" readonly class="w-full bg-mythic-bg border border-mythic-border rounded-xl px-3 py-2 text-xs text-purple-300 outline-none">
+                <button onclick="copyShareLink()" class="px-4 py-2 rounded-xl bg-mythic-purple hover:bg-purple-500 text-white font-bold text-xs shrink-0 transition">
+                    Copiar Link
+                </button>
+            </div>
+
+            <p class="text-xs text-gray-300 mb-2">
+                <strong>2. Imagem para Status / Instagram:</strong> Baixe sua carta colecionável em PNG:
+            </p>
+            <button onclick="downloadHeroCardPNG()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-gray-950 font-black text-xs sm:text-sm transition shadow-lg">
+                📸 Baixar Carta do Herói (PNG)
+            </button>
+            <canvas id="hero-card-canvas" width="800" height="440" class="hidden"></canvas>
+        </div>
+    </div>
+
+    <!-- MODAL: Inspecionar Perfil de Amigo -->
+    <div id="modal-friend-inspect" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div id="friend-inspect-card" class="bg-mythic-card border-2 border-amber-500/60 rounded-2xl max-w-md w-full p-6 shadow-2xl relative overflow-hidden">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-xs font-black uppercase tracking-wider text-amber-400">🛡️ Perfil de Jogador</span>
+                <button onclick="closeModal('modal-friend-inspect')" class="text-gray-400 hover:text-white text-lg">✕</button>
+            </div>
+
+            <div class="text-center mb-4">
+                <div id="fr-avatar" class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-b from-purple-900/50 to-mythic-bg border-2 border-amber-400 flex items-center justify-center text-5xl mb-3 shadow-lg overflow-hidden">
+                    ⚔️
+                </div>
+                <h3 id="fr-name" class="font-rpg font-black text-2xl text-white">Amigo</h3>
+                <div id="fr-title" class="inline-block mt-1 text-xs font-extrabold px-3 py-1 rounded-full border rarity-legendary">
+                    🏅 Lenda Viva
+                </div>
+                <p id="fr-subtitle" class="text-xs text-purple-300 mt-2">Nível 1 • ⚔️ Guerreiro</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 bg-mythic-bg p-3 rounded-2xl border border-mythic-border text-center mb-4">
+                <div>
+                    <div id="fr-streak" class="text-base font-black text-orange-400">🔥 0d</div>
+                    <div class="text-[10px] text-gray-400">Ofensiva</div>
+                </div>
+                <div>
+                    <div id="fr-artifacts" class="text-base font-black text-cyan-400">🏺 0/35</div>
+                    <div class="text-[10px] text-gray-400">Relíquias</div>
+                </div>
+                <div>
+                    <div id="fr-bosses" class="text-base font-black text-rose-400">💀 0</div>
+                    <div class="text-[10px] text-gray-400">Chefes</div>
+                </div>
+            </div>
+
+            <div class="bg-mythic-bg/70 p-3 rounded-xl border border-mythic-border mb-5">
+                <div class="text-[11px] font-bold text-gray-400 mb-1.5">Relíquias & Mascote em Destaque:</div>
+                <div id="fr-showcase-icons" class="flex flex-wrap gap-2 text-2xl"></div>
+            </div>
+
+            <button onclick="closeModal('modal-friend-inspect')" class="w-full py-3 rounded-xl bg-mythic-purple hover:bg-purple-500 text-white font-black text-sm transition shadow-lg">
+                ⚔️ Jogar no Meu Perfil Agora!
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: Criar Conquista Personalizada -->
+    <div id="modal-custom-ach" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-mythic-card border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-rpg font-bold text-lg text-amber-300">Criar Conquista da Vida Real</h3>
+                <button onclick="closeModal('modal-custom-ach')" class="text-gray-400 hover:text-white">✕</button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Nome da Conquista</label>
+                    <input type="text" id="ca-name" placeholder="Ex: Fazer 15 Barras seguidas / Aprender violão" class="w-full bg-mythic-bg border border-mythic-border rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Descrição do Desafio</label>
+                    <input type="text" id="ca-desc" placeholder="Ex: Executar 15 repetições limpas sem soltar" class="w-full bg-mythic-bg border border-mythic-border rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Título Ganho ao Concluir</label>
+                        <input type="text" id="ca-title" placeholder="Ex: Rei da Barra" maxlength="24" class="w-full bg-mythic-bg border border-mythic-border rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Raridade do Título</label>
+                        <select id="ca-rarity" class="w-full bg-mythic-bg border border-mythic-border rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-amber-500">
+                            <option value="rare">🔵 Raro</option>
+                            <option value="epic" selected>🟣 Épico</option>
+                            <option value="legendary">🟡 Lendário</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button onclick="closeModal('modal-custom-ach')" class="px-4 py-2 rounded-xl text-xs text-gray-400 hover:text-white">Cancelar</button>
+                    <button onclick="createCustomAchievement()" class="px-5 py-2.5 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-gray-950">Criar Conquista</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Editar Herói (Com Emojis + Upload de Foto) -->
+    <div id="modal-profile" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-mythic-card border border-purple-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-rpg font-bold text-lg text-white">Customizar Herói</h3>
+                <button onclick="closeModal('modal-profile')" class="text-gray-400 hover:text-white">✕</button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1">Nome do Herói</label>
+                    <input type="text" id="prof-name-input" maxlength="20" class="w-full bg-mythic-bg border border-mythic-border rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-mythic-purple">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5">Classe RPG</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-3 p-2.5 rounded-xl bg-mythic-bg border border-mythic-border cursor-pointer">
+                            <input type="radio" name="heroClassRadio" value="mage" class="accent-purple-500">
+                            <div>
+                                <div class="text-xs font-bold text-white">🔮 Mago Arcano</div>
+                                <div class="text-[11px] text-purple-300">+20% XP em Estudos</div>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-2.5 rounded-xl bg-mythic-bg border border-mythic-border cursor-pointer">
+                            <input type="radio" name="heroClassRadio" value="warrior" class="accent-rose-500">
+                            <div>
+                                <div class="text-xs font-bold text-white">⚔️ Guerreiro da Calistenia</div>
+                                <div class="text-[11px] text-rose-300">+25% Dano contra Chefes</div>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-2.5 rounded-xl bg-mythic-bg border border-mythic-border cursor-pointer">
+                            <input type="radio" name="heroClassRadio" value="rogue" class="accent-amber-500">
+                            <div>
+                                <div class="text-xs font-bold text-white">🗡️ Ladino Estrategista</div>
+                                <div class="text-[11px] text-amber-300">+25% Ouro nas missões</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1.5">Avatar (Emoji ou Foto do Celular)</label>
+                    <div class="grid grid-cols-6 gap-2 mb-2.5" id="avatar-selector-grid"></div>
+                    <label class="w-full py-2.5 px-3 rounded-xl bg-mythic-bg hover:bg-gray-800 border border-mythic-border text-gray-300 text-xs flex items-center justify-center gap-2 cursor-pointer transition">
+                        <span>📁 Enviar foto do celular / computador</span>
+                        <input type="file" accept="image/*" onchange="loadCustomAvatar(event)" class="hidden">
+                    </label>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button onclick="closeModal('modal-profile')" class="px-4 py-2 rounded-xl text-xs text-gray-400 hover:text-white">Cancelar</button>
+                    <button onclick="saveHeroProfile()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-mythic-purple hover:bg-purple-500 text-white">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Nova Data no Radar -->
+    <div id="modal-exam" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-mythic-card border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="font-rpg font-bold text-lg text-amber-300 mb-3">Adicionar Prova / Meta</h3>
+            <div class="space-y-3">
+                <input type="text" id="exam-title-input" placeholder="Ex: Prova de Matemática / Campeonato" class="w-full bg-mythic-bg border border-mythic-border rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                <input type="date" id="exam-date-input" class="w-full bg-mythic-bg border border-mythic-border rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeModal('modal-exam')" class="px-4 py-2 text-xs text-gray-400">Cancelar</button>
+                    <button onclick="addExam()" class="px-5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-gray-950">Salvar Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Renomear Chefe -->
+    <div id="modal-boss" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-mythic-card border border-rose-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="font-rpg font-bold text-lg text-rose-300 mb-2">Batizar Chefe da Arena</h3>
+            <p class="text-xs text-gray-400 mb-3">Coloque o nome do seu maior obstáculo atual!</p>
+            <input type="text" id="boss-name-input" maxlength="34" class="w-full bg-mythic-bg border border-mythic-border rounded-xl px-3.5 py-2.5 text-sm text-white outline-none mb-4">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-boss')" class="px-4 py-2 text-xs text-gray-400">Cancelar</button>
+                <button onclick="saveBossName()" class="px-5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Nova Recompensa Real -->
+    <div id="modal-reward" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-mythic-card border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="font-rpg font-bold text-lg text-amber-300 mb-3">Criar Prêmio da Vida Real</h3>
+            <div class="space-y-3">
+                <input type="text" id="rew-title-input" placeholder="Ex: 1 hora de videogame" class="w-full bg-mythic-bg border border-mythic-border rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                <input type="number" id="rew-cost-input" value="60" min="5" class="w-full bg-mythic-bg border border-mythic-border rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeModal('modal-reward')" class="px-4 py-2 text-xs text-gray-400">Cancelar</button>
+                    <button onclick="createRealReward()" class="px-5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-gray-950">Criar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Backup JSON & Resetar Progresso -->
+    <div id="modal-backup" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-mythic-card border border-mythic-border rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-rpg font-bold text-lg text-white">⚙️ Save & Resetar Progresso</h3>
+                <button onclick="closeModal('modal-backup')" class="text-gray-400 hover:text-white">✕</button>
+            </div>
+            <p class="text-xs text-gray-400 mb-4">Gerencie o progresso da sua conta ou zere tudo para recomeçar uma jornada limpa.</p>
+            <div class="space-y-2.5">
+                <button onclick="exportSave()" class="w-full py-2.5 rounded-xl bg-mythic-purple hover:bg-purple-500 text-white font-bold text-xs transition">
+                    ⬇️ Baixar Save (.json)
+                </button>
+                <label class="w-full py-2.5 rounded-xl bg-mythic-bg hover:bg-gray-800 border border-mythic-border text-gray-200 font-bold text-xs flex items-center justify-center cursor-pointer transition">
+                    ⬆️ Carregar Save (.json)
+                    <input type="file" accept=".json" onchange="importSave(event)" class="hidden">
+                </label>
+
+                <div class="pt-3 mt-3 border-t border-mythic-border">
+                    <button id="btn-reset-confirm" onclick="handleResetProgressClick()" class="w-full py-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-500/40 font-bold text-xs transition">
+                        🗑️ Resetar Progresso (Zerar Tudo)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCRIPT PRINCIPAL                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // Lógica da Splash Screen no carregamento inicial
+        window.addEventListener('DOMContentLoaded', () => {
+            const splash = document.getElementById('splash-screen');
+            const bar = document.getElementById('splash-bar');
+            
+            setTimeout(() => { bar.style.width = '100%'; }, 100);
+
+            setTimeout(() => {
+                splash.style.opacity = '0';
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                }, 700);
+            }, 1500);
+        });
+
+        const SFX = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            play(type) {
+                if (!state.settings.sound) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                if (type === 'hit') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(85, now + 0.16);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.start(now); osc.stop(now + 0.16);
+                } else if (type === 'crit') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(540, now);
+                    osc.frequency.exponentialRampToValueAtTime(120, now + 0.24);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    osc.start(now); osc.stop(now + 0.24);
+                } else if (type === 'coin') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(987, now);
+                    osc.frequency.setValueAtTime(1318, now + 0.08);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.start(now); osc.stop(now + 0.3);
+                } else if (type === 'artifact') {
+                    const freqs = [440, 554, 659, 880, 1108];
+                    freqs.forEach((f, i) => {
+                        const o = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        o.type = 'sine';
+                        o.frequency.setValueAtTime(f, now + i * 0.07);
+                        g.gain.setValueAtTime(0.15, now + i * 0.07);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.4);
+                        o.connect(g); g.connect(this.ctx.destination);
+                        o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.4);
+                    });
+                } else if (type === 'levelup') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((f, i) => {
+                        const o = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(f, now + i * 0.09);
+                        g.gain.setValueAtTime(0.18, now + i * 0.09);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
+                        o.connect(g); g.connect(this.ctx.destination);
+                        o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.35);
+                    });
+                }
+            }
+        };
+
+        const CLASSES = {
+            mage: { label: '🔮 Mago', studyXp: 1.20, dmg: 1.0, gold: 1.0 },
+            warrior: { label: '⚔️ Guerreiro', studyXp: 1.0, dmg: 1.25, gold: 1.0 },
+            rogue: { label: '🗡️ Ladino', studyXp: 1.0, dmg: 1.0, gold: 1.25 }
+        };
+
+        const BOSS_SEEDS = [
+            ['Dragão da Procrastinação','🐉'],['Colosso do Cansaço','🗿'],['Espectro da Distração','👻'],['Titã da Gravidade','🦾'],['Hidra das Provas','🐍'],
+            ['Devorador de Planos','🦂'],['Cavaleiro do Caos','🛡️'],['Lich do Esquecimento','💀'],['Leviatã das Dúvidas','🐋'],['Imperador do Vazio','👑']
+        ];
+        const BOSS_REALMS = ['das Cinzas','do Eclipse','da Tempestade','dos Mil Espelhos','do Abismo','da Aurora','do Tempo','das Runas','do Infinito','do Último Portal'];
+        const BOSS_ROSTER = Array.from({length:100}, (_,i) => {
+            const seed = BOSS_SEEDS[i % BOSS_SEEDS.length];
+            const realm = BOSS_REALMS[Math.floor(i / BOSS_SEEDS.length)];
+            const rank = i + 1;
+            const scale = 1 + i * 0.19 + Math.floor(i / 10) * 0.12;
+            return { name:`${seed[0]} ${realm} ${rank === 100 ? '— Soberano Final' : `#${rank}`}`, emoji:seed[1], hp:Math.round(350*scale), gold:Math.round(140*scale), xp:Math.round(160*scale), shards:Math.min(20,2+Math.floor(i/5)) };
+        });
+
+        const ARTIFACTS = [
+            { id: 'art_c1', name: 'Monóculo da Precisão', icon: '🧐', rarity: 'common', desc: 'Lente lapidada por escribas antigos. +4% de chance de Crítico.', bonus: { crit: 4 } },
+            { id: 'art_c2', name: 'Pergaminho da Disciplina', icon: '📜', rarity: 'common', desc: 'Anotações de um guerreiro focado. +5% XP e +4% Ouro.', bonus: { xp: 5, gold: 4 } },
+            { id: 'art_c3', name: 'Égide da Resiliência', icon: '🛡️', rarity: 'common', desc: 'Escudo leve que fortalece seus golpes. +6% Dano Base.', bonus: { dmg: 6 } },
+            { id: 'art_c4', name: 'Moeda da Sorte Antiga', icon: '🪙', rarity: 'common', desc: 'Sempre cai do lado brilhante. +8% Ouro ganho.', bonus: { gold: 8 } },
+            { id: 'art_c5', name: 'Pena de Escriba Veloz', icon: '✒️', rarity: 'common', desc: 'Acelera o aprendizado diário. +7% XP ganho.', bonus: { xp: 7 } },
+            { id: 'art_c6', name: 'Apito de Treinador', icon: '📯', rarity: 'common', desc: 'Inspira seu companheiro fiel. +10% Dano de Mascote.', bonus: { petDmg: 10 } },
+            { id: 'art_c7', name: 'Pedra de Amolar', icon: '🪨', rarity: 'common', desc: 'Mantém sua determinação afiada. +5% Dano e +2% Crítico.', bonus: { dmg: 5, crit: 2 } },
+            { id: 'art_c8', name: 'Lanterna do Explorador', icon: '🏮', rarity: 'common', desc: 'Ilumina caminhos ocultos. +4% XP, +4% Ouro e +4% Dano.', bonus: { xp: 4, gold: 4, dmg: 4 } },
+            { id: 'art_r1', name: 'Ampulheta do Foco Eterno', icon: '⏳', rarity: 'rare', desc: 'Areias douradas que estendem a concentração. +10% XP.', bonus: { xp: 10 } },
+            { id: 'art_r2', name: 'Anel de Ouro de Midas', icon: '💍', rarity: 'rare', desc: 'Transforma esforço em riqueza. +12% Ouro ganho.', bonus: { gold: 12 } },
+            { id: 'art_r3', name: 'Manopla de Ferro Bruto', icon: '🥊', rarity: 'rare', desc: 'Forjada para quebrar defesas. +12% Dano Base.', bonus: { dmg: 12 } },
+            { id: 'art_r4', name: 'Bússola do Destino', icon: '🧭', rarity: 'rare', desc: 'Aponta sempre para o ponto fraco. +7% Chance Crítica.', bonus: { crit: 7 } },
+            { id: 'art_r5', name: 'Coleira Rúnica Bestial', icon: '⛓️', rarity: 'rare', desc: 'Desperta o instinto do mascote. +18% Dano de Mascote.', bonus: { petDmg: 18 } },
+            { id: 'art_r6', name: 'Tomo de Táticas de Guerra', icon: '📘', rarity: 'rare', desc: 'Estratégias avançadas de combate. +8% XP e +8% Dano.', bonus: { xp: 8, dmg: 8 } },
+            { id: 'art_r7', name: 'Bolsa Dimensional', icon: '👝', rarity: 'rare', desc: 'Multiplica os saques coletados. +10% Ouro e +4% Crítico.', bonus: { gold: 10, crit: 4 } },
+            { id: 'art_r8', name: 'Cristal de Ressonância', icon: '🔮', rarity: 'rare', desc: 'Amplifica energia arcana e física. +9% XP e +10% Dano de Mascote.', bonus: { xp: 9, petDmg: 10 } },
+            { id: 'art_e1', name: 'Grimório do Arquimago', icon: '📕', rarity: 'epic', desc: 'Segredos proibidos de sabedoria. +16% XP e +6% Crítico.', bonus: { xp: 16, crit: 6 } },
+            { id: 'art_e2', name: 'Coração de Dragão', icon: '❤️‍🔥', rarity: 'epic', desc: 'Pulsa com calor vulcânico. +20% Dano Base.', bonus: { dmg: 20 } },
+            { id: 'art_e3', name: 'Cálice da Abundância', icon: '🏆', rarity: 'epic', desc: 'Transborda moedas reluzentes. +20% Ouro ganho.', bonus: { gold: 20 } },
+            { id: 'art_e4', name: 'Olho do Falcão Astral', icon: '👁️', rarity: 'epic', desc: 'Visão além do alcance humano. +12% Chance Crítica.', bonus: { crit: 12 } },
+            { id: 'art_e5', name: 'Totem do Alfa Selvagem', icon: '🗿', rarity: 'epic', desc: 'Canaliza fúria ancestral no pet. +30% Dano de Mascote.', bonus: { petDmg: 30 } },
+            { id: 'art_e6', name: 'Armadura de Escamas Negras', icon: '🥋', rarity: 'epic', desc: 'Forjada no abismo. +14% Dano e +12% Ouro.', bonus: { dmg: 14, gold: 12 } },
+            { id: 'art_e7', name: 'Astrolábio Celestial', icon: '🔭', rarity: 'epic', desc: 'Mapeia o movimento das estrelas. +15% XP e +12% Ouro.', bonus: { xp: 15, gold: 12 } },
+            { id: 'art_e8', name: 'Lâmina Espectral', icon: '🗡️', rarity: 'epic', desc: 'Corta através da procrastinação. +15% Dano e +8% Crítico.', bonus: { dmg: 15, crit: 8 } },
+            { id: 'art_l1', name: 'Pena da Fênix Imortal', icon: '🪶', rarity: 'legendary', desc: 'Renasce das cinzas mais forte. +20% XP, +20% Dano e +8% Crítico.', bonus: { xp: 20, dmg: 20, crit: 8 } },
+            { id: 'art_l2', name: 'Coroa do Soberano Real', icon: '👑', rarity: 'legendary', desc: 'Símbolo máximo de conquista. +25% Ouro e +18% XP.', bonus: { gold: 25, xp: 18 } },
+            { id: 'art_l3', name: 'Cubo Cósmico do Tempo', icon: '🧊', rarity: 'legendary', desc: 'Dobra a realidade ao seu favor. +15% XP, +15% Ouro, +15% Dano e +10% Crítico.', bonus: { xp: 15, gold: 15, dmg: 15, crit: 10 } },
+            { id: 'art_l4', name: 'Martelo dos Titãs', icon: '🔨', rarity: 'legendary', desc: 'Impacto capaz de tremer montanhas. +32% Dano Base e +10% Crítico.', bonus: { dmg: 32, crit: 10 } },
+            { id: 'art_l5', name: 'Orbe da Onisciência', icon: '🌐', rarity: 'legendary', desc: 'Conhecimento infinito condensado. +30% XP e +15% Dano de Mascote.', bonus: { xp: 30, petDmg: 15 } },
+            { id: 'art_l6', name: 'Cetro do Imperador Bestial', icon: '🔱', rarity: 'legendary', desc: 'Comanda criaturas míticas. +50% Dano de Mascote e +15% Dano.', bonus: { petDmg: 50, dmg: 15 } },
+            { id: 'art_l7', name: 'Pedra Filosofal', icon: '💠', rarity: 'legendary', desc: 'O ápice da alquimia. +30% Ouro, +15% XP e +8% Crítico.', bonus: { gold: 30, xp: 15, crit: 8 } },
+            { id: 'art_l8', name: 'Coração do Universo', icon: '🌌', rarity: 'legendary', desc: 'A relíquia suprema do Grandmaster. +22% XP, +22% Ouro, +22% Dano e +25% Mascote.', bonus: { xp: 22, gold: 22, dmg: 22, petDmg: 25 } },
+            { id: 'art_r9', name: 'Manto do Viajante Astral', icon: '🧥', rarity: 'rare', desc: 'Protege a mente em jornadas longas. +12% XP e +6% Ouro.', bonus: { xp: 12, gold: 6 } },
+            { id: 'art_e9', name: 'Sigilo da Fenda Eterna', icon: '🪬', rarity: 'epic', desc: 'Canaliza energia de outros mundos. +18% Dano e +12% Dano de Mascote.', bonus: { dmg: 18, petDmg: 12 } },
+            { id: 'art_l9', name: 'Trono dos Deuses Antigos', icon: '🏛️', rarity: 'legendary', desc: 'A autoridade suprema sobre a jornada. +25% XP, +25% Ouro e +25% Dano.', bonus: { xp: 25, gold: 25, dmg: 25 } }
+        ];
+
+        const DEFAULT_ACHIEVEMENTS = [
+            { id: 'ach_cal_1', type: 'Calistenia', step: '1/8', name: 'Primeiras 20 Flexões', desc: 'Complete 20 flexões de braço em um único dia na vida real.', challengeQuest: 'Fazer 20 flexões de braço em um único dia com boa postura', challengeDiff: 'easy', titleReward: 'Recruta da Barra', rarity: 'common', icon: '💪', manual: true, xp: 60, gold: 30 },
+            { id: 'ach_cal_2', type: 'Calistenia', step: '2/8', name: '50 Flexões no Dia', desc: 'Complete 50 flexões acumuladas em um dia com boa postura.', challengeQuest: 'Completar 50 flexões acumuladas no dia', challengeDiff: 'medium', titleReward: 'Braços de Aço', rarity: 'common', icon: '🦾', manual: true, xp: 100, gold: 50 },
+            { id: 'ach_cal_3', type: 'Calistenia', step: '3/8', name: '100 Flexões no Dia', desc: 'Supere a barreira das 100 flexões em um único dia!', challengeQuest: 'Superar 100 flexões em um único dia', challengeDiff: 'hard', titleReward: 'Tanque de Guerra', rarity: 'rare', icon: '🛡️', manual: true, xp: 160, gold: 80 },
+            { id: 'ach_cal_4', type: 'Calistenia', step: '4/8', name: '5 Barras Fixas Limpas', desc: 'Execute 5 repetições completas na barra fixa (pull-ups) sem impulso.', challengeQuest: 'Executar 5 barras fixas limpas (pull-ups) sem impulso', challengeDiff: 'medium', titleReward: 'Escalador Urbano', rarity: 'rare', icon: '🧗', manual: true, xp: 200, gold: 100 },
+            { id: 'ach_cal_5', type: 'Calistenia', step: '5/8', name: '12 Barras Fixas Limpas', desc: 'Domine 12 repetições limpas na barra fixa.', challengeQuest: 'Executar 12 barras fixas limpas seguidas ou na sessão', challengeDiff: 'hard', titleReward: 'Senhor da Barra', rarity: 'epic', icon: '🦍', manual: true, xp: 280, gold: 140 },
+            { id: 'ach_cal_6', type: 'Calistenia', step: '6/8', name: 'L-Sit ou Frog Stand (15s)', desc: 'Sustente o peso do corpo no ar em isometria por 15 segundos.', challengeQuest: 'Sustentar L-Sit ou Frog Stand em isometria por 15 segundos', challengeDiff: 'hard', titleReward: 'Equilibrista Arcano', rarity: 'epic', icon: '🧘', manual: true, xp: 340, gold: 170 },
+            { id: 'ach_cal_7', type: 'Calistenia', step: '7/8', name: 'Handstand (Parada de Mão 10s)', desc: 'Segure uma parada de mão livre por pelo menos 10 segundos.', challengeQuest: 'Segurar uma parada de mão (Handstand) livre por 10 segundos', challengeDiff: 'epic', titleReward: 'Desafiante da Gravidade', rarity: 'legendary', icon: '🤸', manual: true, xp: 450, gold: 220 },
+            { id: 'ach_cal_8', type: 'Calistenia', step: '8/8', name: 'Muscle-Up Completo', desc: 'Suba explosivamente acima da barra fixa com técnica limpa!', challengeQuest: 'Executar um Muscle-Up completo na barra fixa com técnica limpa', challengeDiff: 'epic', titleReward: 'Mestre da Calistenia', rarity: 'legendary', icon: '⚡', manual: true, xp: 600, gold: 300 },
+            { id: 'ach_stu_1', type: 'Estudos', step: '1/7', name: 'Primeira Sessão de Estudo', desc: 'Complete uma sessão dedicada de estudos sem distrações.', challengeQuest: 'Fazer 1 sessão dedicada de estudos sem celular ou distrações', challengeDiff: 'easy', titleReward: 'Aprendiz Curioso', rarity: 'common', icon: '📖', manual: true, xp: 60, gold: 30 },
+            { id: 'ach_stu_2', type: 'Estudos', step: '2/7', name: 'Primeiro Livro Concluído', desc: 'Leia um livro inteiro do início ao fim.', challengeQuest: 'Concluir a leitura completa de 1 livro do início ao fim', challengeDiff: 'medium', titleReward: 'Leitor Dedicado', rarity: 'common', icon: '📚', manual: true, xp: 110, gold: 55 },
+            { id: 'ach_stu_3', type: 'Estudos', step: '3/7', name: 'Nota Máxima / Aprovação', desc: 'Tire uma nota excelente em uma prova, simulado ou trabalho difícil.', challengeQuest: 'Alcançar nota máxima ou aprovação em prova/simulado difícil', challengeDiff: 'hard', titleReward: 'Mente Brilhante', rarity: 'rare', icon: '🎓', manual: true, xp: 180, gold: 90 },
+            { id: 'ach_stu_4', type: 'Estudos', step: '4/7', name: 'Trilogia Literária (3 Livros)', desc: 'Conclua a leitura de 3 livros completos.', challengeQuest: 'Concluir a leitura de 3 livros completos na sua jornada', challengeDiff: 'hard', titleReward: 'Erudito das Páginas', rarity: 'rare', icon: '🦉', manual: true, xp: 240, gold: 120 },
+            { id: 'ach_stu_5', type: 'Estudos', step: '5/7', name: 'Dominar Nova Habilidade', desc: 'Aprenda os fundamentos de programação, idioma, instrumento ou arte.', challengeQuest: 'Aprender e praticar os fundamentos de uma nova habilidade (idioma, código, arte ou música)', challengeDiff: 'hard', titleReward: 'Polímata', rarity: 'epic', icon: '🧠', manual: true, xp: 320, gold: 160 },
+            { id: 'ach_stu_6', type: 'Estudos', step: '6/7', name: 'Projeto Real Concluído', desc: 'Tire uma ideia do papel e finalize um projeto pessoal completo.', challengeQuest: 'Tirar uma ideia do papel e finalizar 1 projeto pessoal completo', challengeDiff: 'epic', titleReward: 'Arquiteto de Ideias', rarity: 'epic', icon: '🚀', manual: true, xp: 400, gold: 200 },
+            { id: 'ach_stu_7', type: 'Estudos', step: '7/7', name: 'Biblioteca Viva (10 Livros)', desc: 'Conclua a leitura de 10 livros na sua jornada.', challengeQuest: 'Completar a leitura de 10 livros inteiros', challengeDiff: 'epic', titleReward: 'Grande Sábio', rarity: 'legendary', icon: '🌌', manual: true, xp: 550, gold: 280 },
+            { id: 'ach_foc_1', type: 'Foco & Rotina', step: '1/7', name: 'Primeiro Ritual Pomodoro', desc: 'Complete 1 sessão no timer Pomodoro.', titleReward: 'Focado', rarity: 'common', icon: '⏱️', autoCheck: s => s.stats.pomos >= 1, xp: 50, gold: 25 },
+            { id: 'ach_foc_2', type: 'Foco & Rotina', step: '2/7', name: '5 Missões Concluídas', desc: 'Finalize 5 missões na sua lista.', titleReward: 'Executor Ágil', rarity: 'common', icon: '✅', autoCheck: s => s.stats.quests >= 5, xp: 80, gold: 40 },
+            { id: 'ach_foc_3', type: 'Foco & Rotina', step: '3/7', name: '5 Sessões Pomodoro', desc: 'Acumule 5 sessões completas de foco no Pomodoro.', titleReward: 'Mestre da Concentração', rarity: 'rare', icon: '🎯', autoCheck: s => s.stats.pomos >= 5, xp: 150, gold: 75 },
+            { id: 'ach_foc_4', type: 'Foco & Rotina', step: '4/7', name: 'Ofensiva de 7 Dias', desc: 'Mantenha sua sequência diária ativa por 7 dias seguidos.', titleReward: 'Incansável', rarity: 'rare', icon: '🔥', autoCheck: s => s.hero.streak >= 7, xp: 220, gold: 110 },
+            { id: 'ach_foc_5', type: 'Foco & Rotina', step: '5/7', name: '25 Missões Concluídas', desc: 'Finalize 25 missões e hábitos no QuestLife.', titleReward: 'Veterano da Rotina', rarity: 'epic', icon: '🎖️', autoCheck: s => s.stats.quests >= 25, xp: 300, gold: 150 },
+            { id: 'ach_foc_6', type: 'Foco & Rotina', step: '6/7', name: '15 Sessões Pomodoro', desc: 'Acumule 15 sessões completas de foco profundo.', titleReward: 'Senhor do Tempo', rarity: 'epic', icon: '⏳', autoCheck: s => s.stats.pomos >= 15, xp: 380, gold: 190 },
+            { id: 'ach_foc_7', type: 'Foco & Rotina', step: '7/7', name: 'Ofensiva de 30 Dias', desc: 'Um mês inteiro de disciplina inabalável!', titleReward: 'O Inquebrável', rarity: 'legendary', icon: '🗿', autoCheck: s => s.hero.streak >= 30, xp: 600, gold: 300 },
+            { id: 'ach_cbt_1', type: 'Combate & Coleção', step: '1/8', name: 'Primeiro Sangue', desc: 'Derrote seu primeiro Chefe da Arena.', titleReward: 'Caçador de Monstros', rarity: 'common', icon: '⚔️', autoCheck: s => s.stats.bosses >= 1, xp: 100, gold: 50 },
+            { id: 'ach_cbt_2', type: 'Combate & Coleção', step: '2/8', name: 'Primeira Relíquia', desc: 'Obtenha seu primeiro Artefato Mágico.', titleReward: 'Buscador de Relíquias', rarity: 'common', icon: '🏺', autoCheck: s => s.artifacts.length >= 1, xp: 90, gold: 45 },
+            { id: 'ach_cbt_3', type: 'Combate & Coleção', step: '3/8', name: 'Alcançar Nível 5', desc: 'Evolua seu herói até o Nível 5.', titleReward: 'Guerreiro Ascendente', rarity: 'rare', icon: '⭐', autoCheck: s => s.hero.level >= 5, xp: 160, gold: 80 },
+            { id: 'ach_cbt_4', type: 'Combate & Coleção', step: '4/8', name: '3 Chefes Derrotados', desc: 'Vença 3 chefes na Arena de Batalha.', titleReward: 'Algoz de Titãs', rarity: 'rare', icon: '🐉', autoCheck: s => s.stats.bosses >= 3, xp: 240, gold: 120 },
+            { id: 'ach_cbt_5', type: 'Combate & Coleção', step: '5/8', name: '8 Relíquias Coletadas', desc: 'Reúna 8 Artefatos Mágicos diferentes na sua vitrine.', titleReward: 'Guardião Arcano', rarity: 'epic', icon: '🔮', autoCheck: s => s.artifacts.length >= 8, xp: 320, gold: 160 },
+            { id: 'ach_cbt_6', type: 'Combate & Coleção', step: '6/8', name: 'Alcançar Nível 10', desc: 'Chegue ao prestigioso Nível 10.', titleReward: 'Campeão Lendário', rarity: 'epic', icon: '👑', autoCheck: s => s.hero.level >= 10, xp: 400, gold: 200 },
+            { id: 'ach_cbt_7', type: 'Combate & Coleção', step: '7/8', name: '20 Relíquias Coletadas', desc: 'Domine um arsenal de 20 Relíquias Mágicas.', titleReward: 'Arquimago Colecionador', rarity: 'legendary', icon: '💠', autoCheck: s => s.artifacts.length >= 20, xp: 520, gold: 260 },
+            { id: 'ach_cbt_8', type: 'Combate & Coleção', step: '8/8', name: 'Panteão Completo (35 Relíquias)', desc: 'Colecione TODAS as 35 Relíquias Mágicas do jogo!', titleReward: 'Grandmaster Supremo', rarity: 'legendary', icon: '🌌', autoCheck: s => s.artifacts.length >= 35, xp: 1000, gold: 500 },
+            { id:'ach_extra_1', type:'Projetos', name:'Arquiteto de Mundos', desc:'Transforme uma ideia em uma pequena entrega concreta.', challengeQuest:'Escolha uma ideia, divida-a em etapas e conclua uma primeira versão que possa ser apresentada.', challengeDiff:'epic', titleReward:'Arquiteto do Impossível', rarity:'epic', icon:'🏗️', xp:260, gold:130, manual:true },
+            { id:'ach_extra_2', type:'Hábitos', name:'Juramento de Constância', desc:'Construa uma rotina simples e sustentável durante uma semana.', challengeQuest:'Escolha um hábito saudável e realista e pratique-o por 7 dias, respeitando seus limites e pausas.', challengeDiff:'hard', titleReward:'Guardião da Chama Eterna', rarity:'legendary', icon:'🔥', xp:320, gold:160, manual:true },
+            { id:'ach_extra_3', type:'Estudos', name:'Biblioteca Viva', desc:'Estude um assunto e demonstre o que aprendeu.', challengeQuest:'Estude um assunto por etapas e depois explique-o com suas próprias palavras ou resolva uma pequena lista de revisão.', challengeDiff:'epic', titleReward:'Oráculo das Mil Respostas', rarity:'legendary', icon:'📚', xp:400, gold:200, manual:true },
+            { id:'ach_extra_4', type:'Calistenia', name:'Força em Equilíbrio', desc:'Conclua uma sessão equilibrada, adequada ao seu nível.', challengeQuest:'Faça uma sessão leve e equilibrada de movimentos adequados ao seu nível, incluindo aquecimento e respeitando o descanso.', challengeDiff:'hard', titleReward:'Titã da Vontade', rarity:'legendary', icon:'⚡', xp:400, gold:200, manual:true },
+            { id:'ach_extra_5', type:'Projetos', name:'Lenda Entre Lendas', desc:'Finalize uma etapa importante de um projeto pessoal.', challengeQuest:'Escolha uma etapa pendente de um projeto, conclua-a e registre o resultado alcançado.', challengeDiff:'epic', titleReward:'Lenda do Reino Eterno', rarity:'legendary', icon:'👑', xp:600, gold:300, manual:true }
+        ];
+
+        const PETS_CATALOG = [
+            { id: 'pet_owl', name: 'Coruja Sábia', icon: '🦉', baseDmg: 12, desc: 'Companheira fiel de estudos. Dano base: 12', cost: 40 },
+            { id: 'pet_dragon', name: 'Dragãozinho de Bolso', icon: '🐲', baseDmg: 24, desc: 'Cospe fogo nos chefes! Dano base: 24', cost: 160 },
+            { id: 'pet_wolf', name: 'Lobo Astral', icon: '🐺', baseDmg: 34, desc: 'Caçador das sombras. Dano base: 34', cost: 280 },
+            { id: 'pet_phoenix', name: 'Fênix Bebê', icon: '🦅', baseDmg: 45, desc: 'Ave lendária renascida! Dano base: 45', cost: 450 },
+            { id: 'pet_fox', name: 'Raposa das Runas', icon: '🦊', baseDmg: 28, desc: 'Astuta guardiã de caminhos secretos. Dano base: 28', cost: 220 },
+            { id: 'pet_turtle', name: 'Tartaruga Oracular', icon: '🐢', baseDmg: 32, desc: 'Sabedoria antiga em passos firmes. Dano base: 32', cost: 260 },
+            { id: 'pet_griffin', name: 'Grifo Celestial', icon: '🦅', baseDmg: 58, desc: 'Sentinela dos céus lendários. Dano base: 58', cost: 620 },
+            { id: 'pet_slime', name: 'Slime Estelar', icon: '🟣', baseDmg: 20, desc: 'Pequeno, brilhante e surpreendente. Dano base: 20', cost: 120 }
+        ];
+
+        const THEMES_CATALOG = [
+            { id:'default', name:'Trono da Meia-Noite', desc:'Castelo arcano sob um céu violeta estrelado.', cost:0, icon:'🌌' },
+            { id:'abyss', name:'Reino Submerso de Nereus', desc:'Abismos oceânicos, luzes bioluminescentes e ruínas afogadas.', cost:90, icon:'🌊' },
+            { id:'crimson', name:'Cidadela da Chama Rubra', desc:'Fortaleza vulcânica banhada por brasas e lava.', cost:130, icon:'🔥' },
+            { id:'emerald', name:'Santuário Esmeralda Ancestral', desc:'Floresta élfica profunda, selos verdes e magia viva.', cost:130, icon:'🌿' },
+            { id:'solar', name:'Império do Sol Dourado', desc:'Palácio monumental no coração de um deserto dourado.', cost:200, icon:'☀️' },
+            { id:'astral', name:'Observatório do Cosmos', desc:'Nebulosas, constelações e portais entre galáxias.', cost:260, icon:'🔭' },
+            { id:'frost', name:'Coroa Glacial de Skadi', desc:'Montanhas congeladas, auroras e salões de cristal.', cost:280, icon:'❄️' },
+            { id:'void', name:'Dimensão do Vazio Rubro', desc:'Fendas dimensionais e energia sobrenatural.', cost:320, icon:'🌀' },
+            { id:'ancient', name:'Templo das Areias Eternas', desc:'Ruínas ancestrais, obeliscos e relíquias soterradas.', cost:350, icon:'🏛️' }
+        ];
+
+        const SKILLS_CATALOG = [
+            { id: 'sk_crit', name: 'Golpe Crítico', icon: '⚡', max: 5, desc: '+6% de chance de causar Dano Crítico (2x) por nível' },
+            { id: 'sk_mind', name: 'Mente Afiada', icon: '🧠', max: 5, desc: '+5% de XP ganho em todas as tarefas por nível' },
+            { id: 'sk_midas', name: 'Toque de Midas', icon: '💰', max: 5, desc: '+6% de Ouro ganho em missões e chefes por nível' },
+            { id: 'sk_beast', name: 'Fúria do Mascote', icon: '🐾', max: 5, desc: '+25% de dano causado pelo seu Mascote por nível' }
+        ];
+
+        const AVATARS = ['⚔️', '🧙‍♂️', '🧙‍♀️', '🥷', '🦸‍♂️', '🦸‍♀️', '🧝‍♂️', '🧝‍♀️', '🦍', '🤖', '🦊', '🐉'];
+
+        function getDefaultState() {
+            const today = new Date().toISOString().split('T')[0];
+            return {
+                hero: {
+                    name: 'Aventureiro',
+                    heroClass: 'warrior',
+                    avatar: '⚔️',
+                    level: 1,
+                    xp: 0,
+                    xpToNext: 100,
+                    gold: 0,
+                    shards: 0,
+                    skillPoints: 0,
+                    streak: 0,
+                    lastDate: today,
+                    equippedTitleId: null,
+                    activePet: null,
+                    activeTheme: 'default'
+                },
+                petLevels: {},
+                skills: { sk_crit: 0, sk_mind: 0, sk_midas: 0, sk_beast: 0 },
+                boss: {
+                    stage: 1,
+                    name: 'Dragão da Procrastinação das Cinzas #1',
+                    emoji: '🐉',
+                    hp: 350,
+                    maxHp: 350,
+                    gold: 140,
+                    xp: 160,
+                    shards: 2
+                },
+                dailyHabits: [
+                    { id: 'dh1', title: 'Beber 2L de água', cat: 'Hábitos', done: false },
+                    { id: 'dh2', title: 'Treino diário de flexões / mobilidade', cat: 'Calistenia', done: false },
+                    { id: 'dh3', title: 'Revisar matéria estudada hoje', cat: 'Estudos', done: false }
+                ],
+                quests: [
+                    { id: 1, title: 'Fazer 20 flexões de braço', cat: 'Calistenia', diff: 'easy' },
+                    { id: 2, title: 'Estudar 30 minutos focado', cat: 'Estudos', diff: 'medium' }
+                ],
+                exams: [],
+                achievementsUnlocked: [],
+                achievementMissionsAccepted: [],
+                achievementMissionsCompleted: [],
+                customAchievements: [],
+                artifacts: [],
+                ownedPets: [],
+                ownedThemes: ['default'],
+                realRewards: [
+                    { id: 'rr1', title: '30 min de Videogame / Celular', cost: 45, icon: '🎮' },
+                    { id: 'rr2', title: '1 episódio de Série / Anime', cost: 70, icon: '🍿' },
+                    { id: 'rr3', title: 'Comida ou doce favorito', cost: 95, icon: '🍕' }
+                ],
+                stats: { quests: 0, bosses: 0, pomos: 0, crits: 0, questCategories: { Calistenia: 0, Estudos: 0, Hábitos: 0, Projetos: 0 } },
+                settings: { sound: true }
+            };
+        }
+
+        let state = loadState();
+        let questFilter = 'ALL';
+        let achFilter = 'ALL';
+        let artFilter = 'ALL';
+        let tempAvatar = state.hero.avatar;
+        let friendInspectData = null;
+        let resetConfirmStep = false;
+
+        function loadState() {
+            const raw = localStorage.getItem('questlife_v6_grandmaster');
+            if (!raw) return getDefaultState();
+            try {
+                const parsed = JSON.parse(raw);
+                const today = new Date().toISOString().split('T')[0];
+                parsed.stats = parsed.stats || { quests: 0, bosses: 0, pomos: 0, crits: 0 };
+                parsed.stats.questCategories = parsed.stats.questCategories || { Calistenia: 0, Estudos: 0, Hábitos: 0, Projetos: 0 };
+                parsed.achievementsUnlocked = Array.isArray(parsed.achievementsUnlocked) ? parsed.achievementsUnlocked : [];
+                parsed.achievementMissionsAccepted = Array.isArray(parsed.achievementMissionsAccepted) ? parsed.achievementMissionsAccepted : [];
+                parsed.achievementMissionsCompleted = Array.isArray(parsed.achievementMissionsCompleted) ? parsed.achievementMissionsCompleted : [];
+                parsed.customAchievements = Array.isArray(parsed.customAchievements) ? parsed.customAchievements : [];
+                if (parsed.hero.lastDate !== today) {
+                    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+                    if (parsed.hero.lastDate !== yesterday) {
+                        parsed.hero.streak = 0;
+                    }
+                    parsed.hero.lastDate = today;
+                    if (parsed.dailyHabits) parsed.dailyHabits.forEach(d => d.done = false);
+                }
+                return parsed;
+            } catch (e) {
+                return getDefaultState();
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('questlife_v6_grandmaster', JSON.stringify(state));
+        }
+
+        function calculateTotalBonuses() {
+            let xp = (state.skills.sk_mind || 0) * 5;
+            let dmg = 0;
+            let gold = (state.skills.sk_midas || 0) * 6;
+            let crit = 5 + (state.skills.sk_crit || 0) * 6;
+            let petDmgPct = (state.skills.sk_beast || 0) * 25;
+
+            (state.artifacts || []).forEach(artId => {
+                const art = ARTIFACTS.find(a => a.id === artId);
+                if (art && art.bonus) {
+                    xp += art.bonus.xp || 0;
+                    dmg += art.bonus.dmg || 0;
+                    gold += art.bonus.gold || 0;
+                    crit += art.bonus.crit || 0;
+                    petDmgPct += art.bonus.petDmg || 0;
+                }
+            });
+
+            let petObj = null;
+            let petLvl = 0;
+            let petDmg = 0;
+
+            if (state.hero.activePet) {
+                petObj = PETS_CATALOG.find(p => p.id === state.hero.activePet) || null;
+                if (petObj) {
+                    petLvl = state.petLevels[petObj.id] || 1;
+                    const beastMult = 1 + (petDmgPct / 100);
+                    petDmg = Math.round((petObj.baseDmg + (petLvl - 1) * 9) * beastMult);
+                }
+            }
+
+            return { xp, dmg, gold, crit, petObj, petLvl, petDmg };
+        }
+
+        function getAllAchievements() {
+            return [...DEFAULT_ACHIEVEMENTS, ...(state.customAchievements || [])];
+        }
+
+        function applyActiveTheme() {
+            document.body.className = 'min-h-screen flex flex-col font-sans selection:bg-mythic-purple selection:text-white';
+            if (state.hero.activeTheme && state.hero.activeTheme !== 'default') {
+                document.body.classList.add(`theme-${state.hero.activeTheme}`);
+            }
+        }
+
+        window.onload = () => {
+            lucide.createIcons();
+            applyActiveTheme();
+            buildAvatarGrid();
+            checkIncomingFriendLink();
+            checkAutoAchievements(true);
+            renderAll();
+        };
+
+        function renderAll() {
+            renderHeroCard();
+            renderBossCard();
+            renderExams();
+            renderDailyHabits();
+            renderQuests();
+            renderAchievementsAndTitles();
+            renderArtifacts();
+            renderSkills();
+            renderShop();
+        }
+
+        function renderHeroCard() {
+            const h = state.hero;
+            const cls = CLASSES[h.heroClass] || CLASSES.warrior;
+            const bonuses = calculateTotalBonuses();
+            const allAchs = getAllAchievements();
+            const equippedAch = h.equippedTitleId ? allAchs.find(a => a.id === h.equippedTitleId) : null;
+
+            document.getElementById('hero-name').textContent = h.name;
+            
+            // Renderização do Avatar (Emoji ou Foto carregada)
+            const avatarEl = document.getElementById('hero-avatar');
+            if (h.avatar && (h.avatar.startsWith('data:image') || h.avatar.startsWith('http'))) {
+                avatarEl.innerHTML = `<img src="${h.avatar}" class="w-full h-full object-cover rounded-2xl">`;
+            } else {
+                avatarEl.textContent = h.avatar || '⚔️';
+            }
+
+            document.getElementById('hero-level-pill').textContent = `Nível ${h.level}`;
+            document.getElementById('hero-class-badge').textContent = cls.label;
+            document.getElementById('hero-sp-badge').textContent = `${h.skillPoints} PT`;
+
+            const titleEl = document.getElementById('hero-equipped-title');
+            if (equippedAch) {
+                titleEl.textContent = `🎖️ ${equippedAch.titleReward}`;
+                titleEl.className = `inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-md border cursor-pointer hover:opacity-90 transition rarity-${equippedAch.rarity || 'common'}`;
+            } else {
+                titleEl.textContent = `🏴 Sem Título (Clique p/ ver 30)`;
+                titleEl.className = `inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-md border rarity-common cursor-pointer hover:opacity-90 transition`;
+            }
+
+            document.getElementById('hdr-streak').textContent = h.streak;
+            document.getElementById('hdr-gold').textContent = h.gold;
+            document.getElementById('hdr-shards').textContent = h.shards;
+
+            const spDot = document.getElementById('tab-sp-dot');
+            if (h.skillPoints > 0) spDot.classList.remove('hidden');
+            else spDot.classList.add('hidden');
+
+            const pct = Math.min(100, Math.round((h.xp / h.xpToNext) * 100));
+            document.getElementById('hero-xp-bar').style.width = `${pct}%`;
+            document.getElementById('hero-xp-text').textContent = `${h.xp} / ${h.xpToNext} XP`;
+
+            const petLvlLbl = document.getElementById('pet-level-label');
+            const petBox = document.getElementById('pet-box-container');
+            if (bonuses.petObj) {
+                petLvlLbl.textContent = `Nível ${bonuses.petLvl}`;
+                petBox.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-mythic-card border border-amber-500/30 flex items-center justify-center text-2xl animate-levitate shrink-0">
+                            ${bonuses.petObj.icon}
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="text-xs sm:text-sm font-bold text-white truncate">${bonuses.petObj.name}</h4>
+                            <p class="text-[11px] text-emerald-400 truncate">+${bonuses.petDmg} Dano Companheiro</p>
+                        </div>
+                    </div>
+                    <button onclick="trainPet()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition shrink-0 flex flex-col items-center leading-tight">
+                        <span>🍖 Treinar</span>
+                        <span class="text-[10px] text-amber-400">${bonuses.petLvl * 25} 🪙</span>
+                    </button>
+                `;
+            } else {
+                petLvlLbl.textContent = 'Nenhum';
+                petBox.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-mythic-card border border-mythic-border flex items-center justify-center text-xl text-gray-500 shrink-0">
+                            🐾
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="text-xs font-bold text-gray-300 truncate">Sem Mascote Ativo</h4>
+                            <p class="text-[10px] text-gray-500 truncate">Junte ouro para adotar na Loja</p>
+                        </div>
+                    </div>
+                    <button onclick="switchTab('shop')" class="px-2.5 py-1.5 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 text-purple-300 border border-purple-500/40 text-[11px] font-bold transition shrink-0">
+                        Ir à Loja
+                    </button>
+                `;
+            }
+
+            document.getElementById('active-artifacts-mini').textContent = `${state.artifacts.length}/${ARTIFACTS.length} Relíquias`;
+            document.getElementById('total-xp-bonus').textContent = `+${bonuses.xp}%`;
+            document.getElementById('total-dmg-bonus').textContent = `+${bonuses.dmg}%`;
+            document.getElementById('total-gold-bonus').textContent = `+${bonuses.gold}%`;
+            document.getElementById('total-crit-bonus').textContent = `${bonuses.crit}%`;
+        }
+
+        function renderBossCard() {
+            const b = state.boss;
+            document.getElementById('boss-stage').textContent = `Chefe ${b.stage} / 100`;
+            document.getElementById('boss-name').textContent = b.name;
+            document.getElementById('boss-emoji').textContent = b.emoji;
+            document.getElementById('boss-hp-text').textContent = `${Math.max(0, b.hp)} / ${b.maxHp} HP`;
+            document.getElementById('boss-rewards-text').textContent = `+${b.gold} 🪙 • +${b.xp} XP • +${b.shards} 💎`;
+            const pct = Math.max(0, Math.round((b.hp / b.maxHp) * 100));
+            document.getElementById('boss-hp-bar').style.width = `${pct}%`;
+        }
+
+        function registerDailyActivity() {
+            if (state.hero.streak === 0) {
+                state.hero.streak = 1;
+            }
+        }
+
+        function grantTaskRewards(baseXp, baseGold, baseDmg, category, event, canDropArtifact = false) {
+            registerDailyActivity();
+            const cls = CLASSES[state.hero.heroClass] || CLASSES.warrior;
+            const b = calculateTotalBonuses();
+
+            let xpMult = 1 + (b.xp / 100);
+            if (category === 'Estudos') xpMult *= cls.studyXp;
+
+            let goldMult = cls.gold + (b.gold / 100);
+            let dmgMult = cls.dmg + (b.dmg / 100);
+
+            const isCrit = (Math.random() * 100) < b.crit;
+            if (isCrit) {
+                dmgMult *= 2;
+                state.stats.crits += 1;
+            }
+
+            const finalXp = Math.round(baseXp * xpMult);
+            const finalGold = Math.round(baseGold * goldMult);
+            const totalDmg = Math.round(baseDmg * dmgMult) + b.petDmg;
+
+            state.hero.xp += finalXp;
+            state.hero.gold += finalGold;
+
+            SFX.play(isCrit ? 'crit' : 'hit');
+            const x = event?.clientX || window.innerWidth / 2;
+            const y = event?.clientY || window.innerHeight / 2;
+            const dmgText = isCrit ? `💥 CRÍTICO -${totalDmg} HP!` : `⚔️ -${totalDmg} HP`;
+            spawnFloatingText(x, y, `${dmgText}  |  +${finalXp} XP  +${finalGold} 🪙`, isCrit);
+
+            if (canDropArtifact && Math.random() < 0.25) {
+                tryDropRandomArtifact();
+            }
+
+            let leveledUp = false;
+            while (state.hero.xp >= state.hero.xpToNext) {
+                state.hero.xp -= state.hero.xpToNext;
+                state.hero.level += 1;
+                state.hero.skillPoints += 1;
+                state.hero.xpToNext = Math.round(state.hero.xpToNext * 1.25);
+                leveledUp = true;
+            }
+            if (leveledUp) {
+                SFX.play('levelup');
+                triggerConfetti();
+                showToast(`⬆️ LEVEL UP! Você alcançou o Nível ${state.hero.level} (+1 PT)!`, 'purple');
+            }
+
+            state.boss.hp -= totalDmg;
+            const bossCard = document.getElementById('boss-card');
+            bossCard.classList.remove('animate-shake');
+            void bossCard.offsetWidth;
+            bossCard.classList.add('animate-shake');
+
+            if (state.boss.hp <= 0) {
+                const bGold = Math.round(state.boss.gold * goldMult);
+                const bXp = Math.round(state.boss.xp * xpMult);
+                state.hero.gold += bGold;
+                state.hero.xp += bXp;
+                state.hero.shards += state.boss.shards;
+                state.stats.bosses += 1;
+
+                while (state.hero.xp >= state.hero.xpToNext) {
+                    state.hero.xp -= state.hero.xpToNext;
+                    state.hero.level += 1;
+                    state.hero.skillPoints += 1;
+                    state.hero.xpToNext = Math.round(state.hero.xpToNext * 1.25);
+                }
+
+                SFX.play('levelup');
+                triggerConfetti();
+                showToast(`🏆 CHEFE DERROTADO! +${bGold} 🪙, +${bXp} XP e +${state.boss.shards} 💎!`, 'gold');
+
+                if (Math.random() < 0.60) {
+                    tryDropRandomArtifact();
+                }
+
+                const nextStage = Math.min(state.boss.stage + 1, 100);
+                const tpl = BOSS_ROSTER[nextStage - 1];
+                state.boss = {
+                    stage: nextStage,
+                    name: tpl.name,
+                    emoji: tpl.emoji,
+                    hp: tpl.hp,
+                    maxHp: tpl.hp,
+                    gold: tpl.gold,
+                    xp: tpl.xp,
+                    shards: tpl.shards
+                };
+                if (nextStage === 100) showToast('👑 O Soberano Final aguarda no 100º Portal!', 'gold');
+            }
+        }
+
+        function tryDropRandomArtifact() {
+            const unowned = ARTIFACTS.filter(a => !state.artifacts.includes(a.id));
+            if (unowned.length === 0) return null;
+            const dropped = unowned[Math.floor(Math.random() * unowned.length)];
+            state.artifacts.push(dropped.id);
+            SFX.play('artifact');
+            triggerConfetti();
+            showToast(`🏺 RELÍQUIA DESCOBERTA: ${dropped.icon} ${dropped.name}!`, 'cyan');
+            return dropped;
+        }
+
+        function createQuest(e) {
+            e.preventDefault();
+            const titleEl = document.getElementById('q-input-title');
+            const cat = document.getElementById('q-input-cat').value;
+            const diff = document.getElementById('q-input-diff').value;
+            const isDaily = document.getElementById('q-input-daily').checked;
+
+            const title = titleEl.value.trim();
+            if (!title) return;
+
+            if (isDaily) {
+                state.dailyHabits.unshift({ id: 'dh_' + Date.now(), title, cat, done: false });
+                showToast('Hábito diário adicionado!', 'purple');
+            } else {
+                state.quests.unshift({ id: Date.now(), title, cat, diff });
+                showToast('Nova missão criada!', 'info');
+            }
+
+            titleEl.value = '';
+            document.getElementById('q-input-daily').checked = false;
+            saveState();
+            renderDailyHabits();
+            renderQuests();
+        }
+
+        function renderDailyHabits() {
+            const list = document.getElementById('daily-habits-list');
+            if (!state.dailyHabits.length) {
+                list.innerHTML = `<div class="col-span-full text-xs text-gray-500 text-center py-3 bg-mythic-card/40 rounded-xl border border-dashed border-mythic-border">Nenhum hábito diário ativo.</div>`;
+                return;
+            }
+            list.innerHTML = state.dailyHabits.map(d => `
+                <div class="bg-mythic-card border ${d.done ? 'border-emerald-500/30 opacity-60' : 'border-mythic-border hover:border-purple-500/40'} rounded-xl p-3 flex items-center justify-between gap-2 transition">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <button onclick="completeDaily('${d.id}', event)" class="w-7 h-7 rounded-lg border ${d.done ? 'bg-emerald-500 border-emerald-500 text-gray-950' : 'border-purple-400/50 hover:bg-purple-500/20 text-transparent'} flex items-center justify-center transition shrink-0 font-black text-xs">
+                            ✓
+                        </button>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-semibold truncate ${d.done ? 'line-through text-gray-400' : 'text-white'}">${escapeHTML(d.title)}</div>
+                            <div class="text-[10px] text-purple-300">+20 XP • +10 🪙 • 25 Dano</div>
+                        </div>
+                    </div>
+                    <button onclick="deleteDaily('${d.id}')" class="text-gray-600 hover:text-rose-400 text-xs p-1">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function completeDaily(id, event) {
+            const d = state.dailyHabits.find(x => x.id === id);
+            if (!d || d.done) return;
+            d.done = true;
+            grantTaskRewards(20, 10, 25, d.cat, event, false);
+            state.stats.quests += 1;
+            state.stats.questCategories = state.stats.questCategories || {};
+            state.stats.questCategories[d.cat] = (state.stats.questCategories[d.cat] || 0) + 1;
+            checkAutoAchievements();
+            saveState();
+            renderAll();
+        }
+
+        function deleteDaily(id) {
+            state.dailyHabits = state.dailyHabits.filter(x => x.id !== id);
+            saveState();
+            renderDailyHabits();
+        }
+
+        function filterQuests(cat, btn) {
+            questFilter = cat;
+            document.querySelectorAll('.qf-btn').forEach(b => {
+                b.className = 'qf-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-card text-gray-400 hover:text-white border border-mythic-border transition';
+            });
+            btn.className = 'qf-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-purple text-white transition';
+            renderQuests();
+        }
+
+        function renderQuests() {
+            const container = document.getElementById('quests-container');
+            const list = questFilter === 'ALL' ? state.quests : state.quests.filter(q => q.cat === questFilter);
+            document.getElementById('quests-counter').textContent = `${list.length} missões`;
+
+            if (!list.length) {
+                container.innerHTML = `<div class="bg-mythic-card/50 border border-dashed border-mythic-border rounded-2xl p-8 text-center text-xs text-gray-400">Nenhuma missão pendente nesta categoria!</div>`;
+                return;
+            }
+
+            const meta = {
+                easy: { label: 'Fácil', xp: 25, gold: 12, dmg: 35, cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
+                medium: { label: 'Médio', xp: 55, gold: 28, dmg: 75, cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
+                hard: { label: 'Difícil', xp: 110, gold: 55, dmg: 150, cls: 'bg-rose-500/15 text-rose-400 border-rose-500/30' },
+                epic: { label: 'Épico', xp: 220, gold: 110, dmg: 300, cls: 'bg-purple-500/20 text-purple-300 border-purple-500/40' }
+            };
+            const icons = { Estudos: '📚', Calistenia: '💪', Hábitos: '🧠', Projetos: '🚀' };
+
+            container.innerHTML = list.map(q => {
+                const m = meta[q.diff] || meta.medium;
+                const dropHint = (q.diff === 'hard' || q.diff === 'epic') ? '<span class="text-[10px] text-cyan-400 font-bold">+💎 Chance Relíquia</span>' : '';
+                return `
+                    <div class="bg-mythic-card hover:bg-mythic-cardHover border border-mythic-border hover:border-purple-500/40 rounded-2xl p-4 flex items-center justify-between gap-3 transition group shadow">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <button onclick="completeQuest(${q.id}, event)" class="w-9 h-9 rounded-xl border-2 border-emerald-500/60 hover:bg-emerald-500 text-transparent hover:text-gray-950 flex items-center justify-center transition shrink-0 font-black">
+                                ✓
+                            </button>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-sm sm:text-base text-white truncate">${escapeHTML(q.title)}</h4>
+                                <div class="flex flex-wrap items-center gap-2 mt-1">
+                                    ${q.achievementId ? '<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">🏆 Missão de Título</span>' : ''}
+                                    <span class="text-xs text-gray-400">${icons[q.cat] || '📌'} ${q.cat}</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${m.cls}">${m.label}</span>
+                                    <span class="text-xs font-semibold text-purple-400">+${m.xp} XP</span>
+                                    <span class="text-xs font-semibold text-amber-400">+${m.gold} 🪙</span>
+                                    ${dropHint}
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="deleteQuest(${q.id})" class="text-gray-500 hover:text-rose-400 p-2 text-xs opacity-70 group-hover:opacity-100">🗑️</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function completeQuest(id, event) {
+            const idx = state.quests.findIndex(q => q.id === id);
+            if (idx === -1) return;
+            const q = state.quests[idx];
+            state.quests.splice(idx, 1);
+
+            const vals = {
+                easy: { xp: 25, gold: 12, dmg: 35, shard: 0, drop: false },
+                medium: { xp: 55, gold: 28, dmg: 75, shard: 0, drop: false },
+                hard: { xp: 110, gold: 55, dmg: 150, shard: 1, drop: true },
+                epic: { xp: 220, gold: 110, dmg: 300, shard: 2, drop: true }
+            }[q.diff] || { xp: 55, gold: 28, dmg: 75, shard: 0, drop: false };
+
+            if (vals.shard > 0) state.hero.shards += vals.shard;
+            grantTaskRewards(vals.xp, vals.gold, vals.dmg, q.cat, event, vals.drop);
+            state.stats.quests += 1;
+            state.stats.questCategories = state.stats.questCategories || {};
+            state.stats.questCategories[q.cat] = (state.stats.questCategories[q.cat] || 0) + 1;
+            checkAutoAchievements();
+            if (q.achievementId) completeAchievementMission(q.achievementId);
+            saveState();
+            renderAll();
+        }
+
+        function deleteQuest(id) {
+            const removed = state.quests.find(q => q.id === id);
+            state.quests = state.quests.filter(q => q.id !== id);
+            if (removed?.achievementId) {
+                state.achievementMissionsAccepted = (state.achievementMissionsAccepted || []).filter(x => x !== removed.achievementId);
+                renderAchievementsAndTitles();
+            }
+            saveState();
+            renderQuests();
+        }
+
+        function renderExams() {
+            const list = document.getElementById('exams-list');
+            if (!state.exams.length) {
+                list.innerHTML = `<div class="col-span-full text-xs text-gray-500 text-center py-2">Nenhuma meta com data agendada. Clique em "+ Nova Data" para agendar.</div>`;
+                return;
+            }
+            state.exams.sort((a, b) => new Date(a.date) - new Date(b.date));
+            list.innerHTML = state.exams.map(ex => {
+                const diff = Math.ceil((new Date(ex.date + 'T23:59:59') - new Date()) / 86400000);
+                const badge = diff < 0 ? 'Encerrado' : diff === 0 ? 'HOJE!' : `Faltam ${diff}d`;
+                const cls = diff <= 3 ? 'bg-rose-500/20 text-rose-400 border-rose-500/30' : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+                return `
+                    <div class="bg-mythic-bg border border-mythic-border rounded-xl p-3 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white truncate">${escapeHTML(ex.title)}</div>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-[10px] text-gray-400">${ex.date.split('-').reverse().join('/')}</span>
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${cls}">${badge}</span>
+                            </div>
+                        </div>
+                        <button onclick="deleteExam('${ex.id}')" class="text-gray-600 hover:text-rose-400 text-xs">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addExam() {
+            const title = document.getElementById('exam-title-input').value.trim();
+            const date = document.getElementById('exam-date-input').value;
+            if (!title || !date) return;
+            state.exams.push({ id: 'ex_' + Date.now(), title, date });
+            document.getElementById('exam-title-input').value = '';
+            saveState();
+            renderExams();
+            closeModal('modal-exam');
+        }
+
+        function deleteExam(id) {
+            state.exams = state.exams.filter(e => e.id !== id);
+            saveState();
+            renderExams();
+        }
+
+        function filterAchievements(type, btn) {
+            achFilter = type;
+            document.querySelectorAll('.ach-filter-btn').forEach(b => {
+                b.className = 'ach-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-gray-400 hover:text-white shrink-0';
+            });
+            btn.className = 'ach-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white shrink-0';
+            renderAchievementsAndTitles();
+        }
+
+        function renderAchievementsAndTitles() {
+            const all = getAllAchievements();
+            const unlockedList = all.filter(a => state.achievementsUnlocked.includes(a.id));
+
+            document.getElementById('titles-unlocked-badge').textContent = `${unlockedList.length} / ${all.length} Desbloqueados`;
+            const wardrobe = document.getElementById('titles-wardrobe');
+
+            if (unlockedList.length === 0) {
+                wardrobe.innerHTML = `<div class="text-xs text-gray-500 italic py-1">Nenhum título desbloqueado ainda. Complete os desafios abaixo para conquistar seu primeiro título!</div>`;
+            } else {
+                wardrobe.innerHTML = unlockedList.map(ach => {
+                    const isEquipped = state.hero.equippedTitleId === ach.id;
+                    return `
+                        <button onclick="equipTitle('${ach.id}')" 
+                            class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 rarity-${ach.rarity || 'common'} ${isEquipped ? 'ring-2 ring-white scale-105' : 'opacity-80 hover:opacity-100'}">
+                            <span>${isEquipped ? '✅' : '🎖️'}</span>
+                            <span>${escapeHTML(ach.titleReward)}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const filtered = achFilter === 'ALL' ? all : all.filter(a => a.type === achFilter);
+            const grid = document.getElementById('achievements-grid');
+            grid.innerHTML = filtered.map(ach => {
+                const isUnlocked = state.achievementsUnlocked.includes(ach.id);
+                const isEquipped = state.hero.equippedTitleId === ach.id;
+
+                let actionBtn = '';
+                if (isUnlocked) {
+                    actionBtn = isEquipped
+                        ? `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Equipado</span>`
+                        : `<button onclick="equipTitle('${ach.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-purple hover:bg-purple-500 text-white transition">Equipar</button>`;
+                } else if (ach.challengeQuest) {
+                    const accepted = (state.achievementMissionsAccepted || []).includes(ach.id);
+                    actionBtn = accepted
+                        ? `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">📜 Missão ativa</span>`
+                        : `<button onclick="acceptAchievementMission('${ach.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-purple hover:bg-purple-500 text-white transition">Aceitar missão</button>`;
+                } else {
+                    actionBtn = `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-800 text-gray-500">🔒 Bloqueado</span>`;
+                }
+
+                const stepBadge = ach.step ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Etapa ${ach.step}</span>` : '';
+                const rewardPreview = (!isUnlocked && ach.xp) ? `<span class="text-[10px] text-emerald-400 font-bold">+${ach.xp} XP • +${ach.gold} 🪙</span>` : '';
+                const missionProgress = (!isUnlocked && ach.challengeQuest)
+                    ? `<span class="text-[10px] text-cyan-300 font-bold">${(state.achievementMissionsAccepted || []).includes(ach.id) ? '⚔️ Missão ativa na aba Missões' : '🎯 Missão específica disponível'}</span>`
+                    : (!isUnlocked && ach.autoCheck)
+                        ? `<span class="text-[10px] text-cyan-300 font-bold">🔄 Desbloqueio automático</span>` : '';
+
+                const challengeLine = ach.challengeQuest ? `<p class="text-xs text-amber-200/90 mt-2 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5 leading-relaxed"><strong>🎯 Missão para desbloquear:</strong> ${escapeHTML(ach.challengeQuest)}</p>` : '';
+
+                return `
+                    <div class="p-4 rounded-2xl border flex flex-col justify-between gap-3 transition ${isUnlocked ? 'bg-mythic-bg border-amber-500/40' : 'bg-mythic-bg/60 border-mythic-border'}">
+                        <div class="flex items-start gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-mythic-card border border-mythic-border flex items-center justify-center text-2xl shrink-0">
+                                ${ach.icon || '🏆'}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-white/5 text-gray-400">${ach.type}</span>
+                                    ${stepBadge}
+                                    ${rewardPreview}
+                                    ${missionProgress}
+                                </div>
+                                <h4 class="font-bold text-sm text-white mt-1">${escapeHTML(ach.name)}</h4>
+                                <p class="text-xs text-gray-400 mt-0.5 leading-relaxed">${escapeHTML(ach.desc)}</p>
+                                ${challengeLine}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-mythic-border">
+                            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded border rarity-${ach.rarity || 'common'} truncate">
+                                Título: "${escapeHTML(ach.titleReward)}"
+                            </span>
+                            <div class="shrink-0">${actionBtn}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function acceptAchievementMission(id) {
+            const ach = DEFAULT_ACHIEVEMENTS.find(a => a.id === id && a.challengeQuest);
+            if (!ach || state.achievementsUnlocked.includes(id) || (state.achievementMissionsAccepted || []).includes(id)) return;
+            state.achievementMissionsAccepted = state.achievementMissionsAccepted || [];
+            state.achievementMissionsAccepted.push(id);
+            state.quests.unshift({
+                id: Date.now(), title: ach.challengeQuest, cat: ach.type,
+                diff: ach.challengeDiff || 'hard', achievementId: ach.id
+            });
+            saveState();
+            renderAll();
+            switchTab('quests');
+            showToast(`📜 Missão especial aceita: ${ach.name}!`, 'gold');
+        }
+
+        function completeAchievementMission(id) {
+            const ach = DEFAULT_ACHIEVEMENTS.find(a => a.id === id && a.challengeQuest);
+            if (!ach || state.achievementsUnlocked.includes(id)) return;
+            state.achievementMissionsAccepted = (state.achievementMissionsAccepted || []).filter(x => x !== id);
+            state.achievementMissionsCompleted = state.achievementMissionsCompleted || [];
+            if (!state.achievementMissionsCompleted.includes(id)) state.achievementMissionsCompleted.push(id);
+            state.achievementsUnlocked.push(id);
+            if (!state.hero.equippedTitleId) state.hero.equippedTitleId = id;
+            state.hero.xp += ach.xp || 0;
+            state.hero.gold += ach.gold || 0;
+            while (state.hero.xp >= state.hero.xpToNext) {
+                state.hero.xp -= state.hero.xpToNext;
+                state.hero.level += 1;
+                state.hero.skillPoints += 1;
+                state.hero.xpToNext = Math.round(state.hero.xpToNext * 1.25);
+            }
+            SFX.play('levelup');
+            triggerConfetti();
+            showToast(`🏆 Missão especial concluída! Título: ${ach.titleReward}`, 'gold');
+        }
+
+        function equipTitle(achId) {
+            if (!state.achievementsUnlocked.includes(achId)) return;
+            state.hero.equippedTitleId = achId;
+            SFX.play('coin');
+            saveState();
+            renderAll();
+            showToast('Novo título equipado no seu perfil!', 'purple');
+        }
+
+        function createCustomAchievement() {
+            const name = document.getElementById('ca-name').value.trim();
+            const desc = document.getElementById('ca-desc').value.trim();
+            const titleReward = document.getElementById('ca-title').value.trim();
+            const rarity = document.getElementById('ca-rarity').value;
+
+            if (!name || !titleReward) return;
+
+            const newAch = {
+                id: 'ca_' + Date.now(),
+                type: 'Personalizadas',
+                name,
+                desc: desc || 'Desafio pessoal da vida real!',
+                titleReward,
+                rarity,
+                icon: '⭐',
+                manual: true,
+                createdAtQuestCount: state.stats.quests || 0,
+                xp: 150,
+                gold: 75
+            };
+
+            state.customAchievements.unshift(newAch);
+            document.getElementById('ca-name').value = '';
+            document.getElementById('ca-desc').value = '';
+            document.getElementById('ca-title').value = '';
+            saveState();
+            renderAchievementsAndTitles();
+            closeModal('modal-custom-ach');
+            showToast('Conquista pessoal criada! Quando conseguir na vida real, reivindique seu título!', 'gold');
+        }
+
+        function checkAutoAchievements(silent = false) {
+            let unlockedAny = false;
+            DEFAULT_ACHIEVEMENTS.forEach(ach => {
+                if (!ach.manual && !state.achievementsUnlocked.includes(ach.id) && ach.autoCheck && ach.autoCheck(state)) {
+                    state.achievementsUnlocked.push(ach.id);
+                    if (!state.hero.equippedTitleId) {
+                        state.hero.equippedTitleId = ach.id;
+                    }
+                    state.hero.xp += (ach.xp || 80);
+                    state.hero.gold += (ach.gold || 40);
+                    unlockedAny = true;
+                    if (!silent) {
+                        SFX.play('levelup');
+                        showToast(`🏅 Conquista RPG Desbloqueada: ${ach.name} (Título: ${ach.titleReward})!`, 'gold');
+                    }
+                }
+            });
+            if (unlockedAny) {
+                while (state.hero.xp >= state.hero.xpToNext) {
+                    state.hero.xp -= state.hero.xpToNext;
+                    state.hero.level += 1;
+                    state.hero.skillPoints += 1;
+                    state.hero.xpToNext = Math.round(state.hero.xpToNext * 1.25);
+                }
+                saveState();
+            }
+        }
+
+        function filterArtifacts(rarity, btn) {
+            artFilter = rarity;
+            document.querySelectorAll('.art-filter-btn').forEach(b => {
+                b.className = 'art-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-bg text-gray-300 hover:text-white shrink-0';
+            });
+            btn.className = 'art-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 text-white shrink-0';
+            renderArtifacts();
+        }
+
+        function renderArtifacts() {
+            document.getElementById('artifacts-progress-text').textContent = `${state.artifacts.length} / ${ARTIFACTS.length} Coletados`;
+            const grid = document.getElementById('artifacts-grid');
+
+            const rarityLabels = { common: 'Comum', rare: 'Rara', epic: 'Épica', legendary: 'Lendária' };
+            const list = artFilter === 'ALL' ? ARTIFACTS : ARTIFACTS.filter(a => a.rarity === artFilter);
+
+            grid.innerHTML = list.map(art => {
+                const owned = state.artifacts.includes(art.id);
+                return `
+                    <div class="p-4 rounded-2xl border flex flex-col justify-between gap-2.5 transition ${owned ? `bg-mythic-bg rarity-${art.rarity}` : 'bg-mythic-bg/50 border-mythic-border opacity-55 grayscale'}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-3xl">${owned ? art.icon : '❓'}</span>
+                            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded border rarity-${art.rarity}">
+                                ${rarityLabels[art.rarity]}
+                            </span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-sm text-white">${owned ? art.name : 'Relíquia Desconhecida'}</h4>
+                            <p class="text-xs mt-1 leading-relaxed ${owned ? 'text-emerald-300 font-semibold' : 'text-gray-500'}">
+                                ${owned ? art.desc : 'Derrote chefes ou forje no Altar para descobrir!'}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function forgeRandomArtifact() {
+            const unowned = ARTIFACTS.filter(a => !state.artifacts.includes(a.id));
+            if (unowned.length === 0) {
+                showToast('Você já coletou TODAS as 35 Relíquias Mágicas!', 'gold');
+                return;
+            }
+            if (state.hero.shards < 5 || state.hero.gold < 80) {
+                showToast('Você precisa de 5 Fragmentos 💎 e 80 Ouro 🪙 para forjar!', 'error');
+                return;
+            }
+
+            state.hero.shards -= 5;
+            state.hero.gold -= 80;
+            tryDropRandomArtifact();
+            checkAutoAchievements();
+            saveState();
+            renderAll();
+        }
+
+        function renderSkills() {
+            document.getElementById('sp-available-display').textContent = `${state.hero.skillPoints} PT`;
+            const grid = document.getElementById('skills-grid');
+            grid.innerHTML = SKILLS_CATALOG.map(sk => {
+                const lvl = state.skills[sk.id] || 0;
+                const isMax = lvl >= sk.max;
+                const canUp = state.hero.skillPoints > 0 && !isMax;
+                return `
+                    <div class="bg-mythic-bg border border-mythic-border rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">${sk.icon}</span>
+                                <div>
+                                    <h4 class="font-bold text-sm text-white">${sk.name}</h4>
+                                    <span class="text-[11px] font-bold text-purple-400">Nível ${lvl} / ${sk.max}</span>
+                                </div>
+                            </div>
+                            <button onclick="upgradeSkill('${sk.id}')" ${canUp ? '' : 'disabled'}
+                                class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${isMax ? 'bg-amber-500/20 text-amber-300' : canUp ? 'bg-emerald-500 hover:bg-emerald-400 text-gray-950' : 'bg-gray-800 text-gray-500'}">
+                                ${isMax ? 'MÁX' : '+1 PT'}
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-400">${sk.desc}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function upgradeSkill(id) {
+            const sk = SKILLS_CATALOG.find(s => s.id === id);
+            if (!sk || state.hero.skillPoints <= 0 || (state.skills[id] || 0) >= sk.max) return;
+            state.hero.skillPoints -= 1;
+            state.skills[id] = (state.skills[id] || 0) + 1;
+            SFX.play('artifact');
+            saveState();
+            renderAll();
+        }
+
+        function resetTalentPoints() {
+            const spent = Object.values(state.skills).reduce((a, b) => a + b, 0);
+            if (!spent) return;
+            Object.keys(state.skills).forEach(k => state.skills[k] = 0);
+            state.hero.skillPoints += spent;
+            saveState();
+            renderAll();
+            showToast(`+${spent} Pontos de Talento reembolsados!`, 'info');
+        }
+
+        function renderShop() {
+            const petsGrid = document.getElementById('pets-shop-grid');
+            petsGrid.innerHTML = PETS_CATALOG.map(p => {
+                const owned = state.ownedPets.includes(p.id);
+                const active = state.hero.activePet === p.id;
+                let btn = '';
+                if (active) btn = `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-900/50 text-purple-300 border border-purple-500/40">Ativo</span>`;
+                else if (owned) btn = `<button onclick="equipPet('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-mythic-purple text-white">Equipar</button>`;
+                else btn = `<button onclick="buyPet('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.hero.gold >= p.cost ? 'bg-mythic-emerald text-gray-950' : 'bg-gray-800 text-gray-500'}">${p.cost} 🪙</button>`;
+
+                return `
+                    <div class="bg-mythic-bg border border-mythic-border rounded-xl p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="text-3xl">${p.icon}</span>
+                            <div class="min-w-0">
+                                <h4 class="text-sm font-bold text-white truncate">${p.name}</h4>
+                                <p class="text-[11px] text-emerald-400 truncate">${p.desc}</p>
+                            </div>
+                        </div>
+                        <div class="shrink-0">${btn}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const themesGrid = document.getElementById('themes-shop-grid');
+            themesGrid.innerHTML = THEMES_CATALOG.map(t => {
+                const owned = (state.ownedThemes || ['default']).includes(t.id);
+                const active = (state.hero.activeTheme || 'default') === t.id;
+                let btn = '';
+                if (active) btn = `<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-900/60 text-indigo-300 border border-indigo-500/40">Em Uso</span>`;
+                else if (owned) btn = `<button onclick="equipTheme('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">Aplicar</button>`;
+                else btn = `<button onclick="buyTheme('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${state.hero.gold >= t.cost ? 'bg-mythic-emerald text-gray-950' : 'bg-gray-800 text-gray-500'}">${t.cost} 🪙</button>`;
+
+                return `
+                    <div class="bg-mythic-bg border border-mythic-border rounded-xl p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="text-2xl">${t.icon}</span>
+                            <div class="min-w-0">
+                                <h4 class="text-sm font-bold text-white truncate">${t.name}</h4>
+                                <p class="text-[11px] text-gray-400 truncate">${t.desc}</p>
+                            </div>
+                        </div>
+                        <div class="shrink-0">${btn}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const rewGrid = document.getElementById('real-rewards-grid');
+            rewGrid.innerHTML = state.realRewards.map(r => `
+                <div class="bg-mythic-bg border border-mythic-border rounded-xl p-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-2xl">${r.icon || '🎁'}</span>
+                        <div class="min-w-0">
+                            <h4 class="text-sm font-semibold text-white truncate">${escapeHTML(r.title)}</h4>
+                            <span class="text-xs font-bold text-amber-400">${r.cost} Ouro</span>
+                        </div>
+                    </div>
+                    <button onclick="claimReward('${r.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${state.hero.gold >= r.cost ? 'bg-amber-500 text-gray-950' : 'bg-gray-800 text-gray-500'}">
+                        Resgatar
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function buyPet(id) {
+            const p = PETS_CATALOG.find(x => x.id === id);
+            if (!p || state.ownedPets.includes(id)) return;
+            if (state.hero.gold < p.cost) {
+                showToast('Ouro insuficiente!', 'error');
+                return;
+            }
+            state.hero.gold -= p.cost;
+            state.ownedPets.push(id);
+            state.petLevels[id] = 1;
+            SFX.play('coin');
+            equipPet(id);
+            showToast(`🐾 Você adotou: ${p.name}!`, 'purple');
+        }
+
+        function equipPet(id) {
+            state.hero.activePet = id;
+            saveState();
+            renderAll();
+        }
+
+        function trainPet() {
+            const b = calculateTotalBonuses();
+            if (!b.petObj) return;
+            const cost = b.petLvl * 25;
+            if (state.hero.gold < cost) {
+                showToast(`Você precisa de ${cost} Ouro para treinar seu mascote!`, 'error');
+                return;
+            }
+            state.hero.gold -= cost;
+            state.petLevels[b.petObj.id] = b.petLvl + 1;
+            SFX.play('levelup');
+            saveState();
+            renderAll();
+            showToast(`🐾 ${b.petObj.name} subiu para o Nível ${b.petLvl + 1}!`, 'gold');
+        }
+
+        function buyTheme(id) {
+            const t = THEMES_CATALOG.find(x => x.id === id);
+            if (!t) return;
+            if (state.hero.gold < t.cost) {
+                showToast('Ouro insuficiente!', 'error');
+                return;
+            }
+            state.hero.gold -= t.cost;
+            if (!state.ownedThemes) state.ownedThemes = ['default'];
+            state.ownedThemes.push(id);
+            SFX.play('coin');
+            equipTheme(id);
+            showToast(`🎨 Tema "${t.name}" aplicado!`, 'purple');
+        }
+
+        function equipTheme(id) {
+            state.hero.activeTheme = id;
+            applyActiveTheme();
+            saveState();
+            renderShop();
+        }
+
+        function claimReward(id) {
+            const r = state.realRewards.find(x => x.id === id);
+            if (!r || state.hero.gold < r.cost) {
+                showToast('Ouro insuficiente!', 'error');
+                return;
+            }
+            state.hero.gold -= r.cost;
+            SFX.play('coin');
+            triggerConfetti();
+            saveState();
+            renderAll();
+            showToast(`🎉 Aproveite: ${r.title}!`, 'gold');
+        }
+
+        function createRealReward() {
+            const title = document.getElementById('rew-title-input').value.trim();
+            const cost = parseInt(document.getElementById('rew-cost-input').value, 10);
+            if (!title || isNaN(cost) || cost < 5) return;
+            state.realRewards.push({ id: 'rr_' + Date.now(), title, cost, icon: '🌟' });
+            document.getElementById('rew-title-input').value = '';
+            saveState();
+            renderShop();
+            closeModal('modal-reward');
+        }
+
+        const THEME_VISUALS = {
+            default: {
+                bgStops: ['#130d2b', '#1e1342', '#0b0914'],
+                glow1: 'rgba(139, 92, 246, 0.32)',
+                glow2: 'rgba(245, 158, 11, 0.16)',
+                border: '#f59e0b',
+                innerBorder: 'rgba(167, 139, 250, 0.25)',
+                avatarBorder: '#8b5cf6',
+                headerColor: '#a78bfa',
+                nameColor: '#ffffff',
+                titleColor: '#fbbf24',
+                subColor: '#cbd5e1',
+                boxBg: 'rgba(15, 12, 30, 0.85)',
+                boxBorder: '#312b52',
+                labelColor: '#94a3b8',
+                stats: ['#22d3ee', '#34d399', '#fb7185'],
+                motif: 'stars'
+            },
+            abyss: {
+                bgStops: ['#020617', '#082f49', '#03131d'],
+                glow1: 'rgba(14, 165, 233, 0.36)',
+                glow2: 'rgba(34, 211, 238, 0.22)',
+                border: '#22d3ee',
+                innerBorder: 'rgba(34, 211, 238, 0.32)',
+                avatarBorder: '#06b6d4',
+                headerColor: '#67e8f9',
+                nameColor: '#e0f7ff',
+                titleColor: '#38bdf8',
+                subColor: '#9ac6d6',
+                boxBg: 'rgba(3, 22, 34, 0.88)',
+                boxBorder: 'rgba(34, 211, 238, 0.38)',
+                labelColor: '#7dd3fc',
+                stats: ['#22d3ee', '#2dd4bf', '#38bdf8'],
+                motif: 'bubbles'
+            },
+            crimson: {
+                bgStops: ['#09040a', '#2b0714', '#1a0710'],
+                glow1: 'rgba(244, 63, 94, 0.35)',
+                glow2: 'rgba(225, 29, 72, 0.22)',
+                border: '#fb7185',
+                innerBorder: 'rgba(251, 113, 133, 0.32)',
+                avatarBorder: '#f43f5e',
+                headerColor: '#fda4af',
+                nameColor: '#fff0f3',
+                titleColor: '#fbbf24',
+                subColor: '#d7a3b0',
+                boxBg: 'rgba(31, 6, 17, 0.88)',
+                boxBorder: 'rgba(251, 113, 133, 0.38)',
+                labelColor: '#fda4af',
+                stats: ['#fb7185', '#fb923c', '#facc15'],
+                motif: 'embers'
+            },
+            emerald: {
+                bgStops: ['#02120d', '#052e24', '#020b08'],
+                glow1: 'rgba(16, 185, 129, 0.34)',
+                glow2: 'rgba(52, 211, 153, 0.2)',
+                border: '#34d399',
+                innerBorder: 'rgba(52, 211, 153, 0.32)',
+                avatarBorder: '#10b981',
+                headerColor: '#6ee7b7',
+                nameColor: '#e8fff4',
+                titleColor: '#fde047',
+                subColor: '#9ccdb5',
+                boxBg: 'rgba(2, 27, 18, 0.88)',
+                boxBorder: 'rgba(52, 211, 153, 0.38)',
+                labelColor: '#6ee7b7',
+                stats: ['#34d399', '#a3e635', '#2dd4bf'],
+                motif: 'leaves'
+            },
+            solar: {
+                bgStops: ['#3b2105', '#8a520b', '#241400'],
+                glow1: 'rgba(251, 191, 36, 0.45)',
+                glow2: 'rgba(217, 119, 6, 0.28)',
+                border: '#facc15',
+                innerBorder: 'rgba(253, 204, 91, 0.45)',
+                avatarBorder: '#fbbf24',
+                headerColor: '#fde68a',
+                nameColor: '#fff8df',
+                titleColor: '#fef08a',
+                subColor: '#f1d99b',
+                boxBg: 'rgba(54, 31, 3, 0.90)',
+                boxBorder: 'rgba(253, 186, 52, 0.55)',
+                labelColor: '#fcd34d',
+                stats: ['#fde047', '#fb923c', '#34d399'],
+                motif: 'sun'
+            },
+            astral: {
+                bgStops: ['#030014', '#171044', '#0a0625'],
+                glow1: 'rgba(99, 102, 241, 0.38)',
+                glow2: 'rgba(168, 85, 247, 0.25)',
+                border: '#a5b4fc',
+                innerBorder: 'rgba(165, 180, 252, 0.35)',
+                avatarBorder: '#818cf8',
+                headerColor: '#c7d2fe',
+                nameColor: '#f0efff',
+                titleColor: '#fde047',
+                subColor: '#b9b5e2',
+                boxBg: 'rgba(18, 12, 51, 0.88)',
+                boxBorder: 'rgba(165, 180, 252, 0.4)',
+                labelColor: '#a5b4fc',
+                stats: ['#818cf8', '#38bdf8', '#e879f9'],
+                motif: 'nebula'
+            },
+            frost: {
+                bgStops: ['#020617', '#12304a', '#061725'],
+                glow1: 'rgba(125, 211, 252, 0.35)',
+                glow2: 'rgba(56, 189, 248, 0.2)',
+                border: '#bae6fd',
+                innerBorder: 'rgba(186, 230, 253, 0.38)',
+                avatarBorder: '#7dd3fc',
+                headerColor: '#e0f2fe',
+                nameColor: '#f0fbff',
+                titleColor: '#fde047',
+                subColor: '#b4d5e5',
+                boxBg: 'rgba(7, 32, 52, 0.88)',
+                boxBorder: 'rgba(186, 230, 253, 0.45)',
+                labelColor: '#7dd3fc',
+                stats: ['#7dd3fc', '#67e8f9', '#a5b4fc'],
+                motif: 'snow'
+            },
+            void: {
+                bgStops: ['#09020e', '#240b32', '#16051d'],
+                glow1: 'rgba(217, 70, 239, 0.36)',
+                glow2: 'rgba(147, 51, 234, 0.24)',
+                border: '#e879f9',
+                innerBorder: 'rgba(232, 121, 249, 0.35)',
+                avatarBorder: '#d946ef',
+                headerColor: '#f5d0fe',
+                nameColor: '#fff0ff',
+                titleColor: '#facc15',
+                subColor: '#d4a5dc',
+                boxBg: 'rgba(31, 7, 41, 0.88)',
+                boxBorder: 'rgba(232, 121, 249, 0.42)',
+                labelColor: '#e879f9',
+                stats: ['#e879f9', '#c084fc', '#fb7185'],
+                motif: 'void'
+            },
+            ancient: {
+                bgStops: ['#100b05', '#29200c', '#171306'],
+                glow1: 'rgba(217, 119, 6, 0.34)',
+                glow2: 'rgba(180, 83, 9, 0.22)',
+                border: '#d9aa5f',
+                innerBorder: 'rgba(217, 170, 95, 0.38)',
+                avatarBorder: '#d97706',
+                headerColor: '#fde68a',
+                nameColor: '#fff6df',
+                titleColor: '#fbbf24',
+                subColor: '#d6c49e',
+                boxBg: 'rgba(35, 29, 10, 0.90)',
+                boxBorder: 'rgba(217, 170, 95, 0.45)',
+                labelColor: '#d9aa5f',
+                stats: ['#fbbf24', '#34d399', '#fb923c'],
+                motif: 'runes'
+            }
+        };
+
+        function getThemeVisual(themeId) {
+            return THEME_VISUALS[themeId] || THEME_VISUALS.default;
+        }
+
+        function applyPreviewThemeStyles(cardEl, avatarEl, subEl, themeId) {
+            const tv = getThemeVisual(themeId);
+            if (cardEl) {
+                cardEl.style.background = `radial-gradient(circle at 85% 15%, ${tv.glow1}, transparent 52%), radial-gradient(circle at 15% 90%, ${tv.glow2}, transparent 55%), linear-gradient(145deg, ${tv.bgStops[0]}, ${tv.bgStops[1]} 52%, ${tv.bgStops[2]})`;
+                cardEl.style.borderColor = tv.border;
+                cardEl.style.boxShadow = `0 16px 40px rgba(0,0,0,0.45), 0 0 24px ${tv.glow1}`;
+            }
+            if (avatarEl) {
+                avatarEl.style.borderColor = tv.avatarBorder;
+                avatarEl.style.boxShadow = `0 0 18px ${tv.glow1}`;
+            }
+            if (subEl) {
+                subEl.style.color = tv.subColor;
+            }
+        }
+
+        function openShareModal() {
+            const h = state.hero;
+            const cls = CLASSES[h.heroClass] || CLASSES.warrior;
+            const allAchs = getAllAchievements();
+            const equippedAch = h.equippedTitleId ? allAchs.find(a => a.id === h.equippedTitleId) : null;
+            const titleText = equippedAch ? equippedAch.titleReward : 'Sem Título';
+            const titleRarity = equippedAch ? (equippedAch.rarity || 'common') : 'common';
+            const activeThemeId = h.activeTheme || 'default';
+
+            const shareCard = document.getElementById('share-preview-card');
+            const shareAvatar = document.getElementById('share-card-avatar');
+            const shareClassEl = document.getElementById('share-card-class');
+            applyPreviewThemeStyles(shareCard, shareAvatar, shareClassEl, activeThemeId);
+
+            if (h.avatar && (h.avatar.startsWith('data:image') || h.avatar.startsWith('http'))) {
+                shareAvatar.innerHTML = `<img src="${h.avatar}" class="w-full h-full object-cover rounded-2xl">`;
+            } else {
+                shareAvatar.textContent = h.avatar || '⚔️';
+            }
+
+            document.getElementById('share-card-name').textContent = h.name;
+            document.getElementById('share-card-lvl').textContent = `NV ${h.level}`;
+            const tEl = document.getElementById('share-card-title');
+            tEl.textContent = equippedAch ? `🎖️ ${titleText}` : `🏴 ${titleText}`;
+            tEl.className = `inline-block mt-1 text-xs font-extrabold px-2.5 py-0.5 rounded border rarity-${titleRarity}`;
+            shareClassEl.textContent = `${cls.label} • 🔥 ${h.streak}d ofensiva`;
+            document.getElementById('share-card-artifacts').textContent = `${state.artifacts.length}/${ARTIFACTS.length}`;
+            document.getElementById('share-card-achs').textContent = state.achievementsUnlocked.length;
+            document.getElementById('share-card-bosses').textContent = state.stats.bosses;
+
+            const petObj = h.activePet ? PETS_CATALOG.find(x => x.id === h.activePet) : null;
+
+            const payload = {
+                n: h.name,
+                a: h.avatar,
+                l: h.level,
+                c: h.heroClass,
+                t: titleText,
+                tr: titleRarity,
+                th: activeThemeId,
+                s: h.streak,
+                ar: state.artifacts.length,
+                ac: state.achievementsUnlocked.length,
+                b: state.stats.bosses,
+                p: petObj ? petObj.icon : null,
+                icons: state.artifacts.slice(0, 6).map(id => ARTIFACTS.find(x => x.id === id)?.icon || '🏺')
+            };
+
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+            const baseUrl = window.location.href.split('?')[0].split('#')[0];
+            const shareUrl = `${baseUrl}?hero=${encoded}`;
+            document.getElementById('share-url-input').value = shareUrl;
+
+            openModal('modal-share');
+        }
+
+        function copyShareLink() {
+            const input = document.getElementById('share-url-input');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            SFX.play('coin');
+            showToast('📋 Link do seu Perfil copiado! Mande para seus amigos no WhatsApp!', 'gold');
+        }
+
+        function checkIncomingFriendLink() {
+            const params = new URLSearchParams(window.location.search);
+            const heroParam = params.get('hero');
+            if (!heroParam) return;
+            try {
+                const decoded = JSON.parse(decodeURIComponent(escape(atob(heroParam))));
+                if (decoded && decoded.n) {
+                    friendInspectData = decoded;
+                    document.getElementById('friend-showcase-banner').classList.remove('hidden');
+                    openFriendInspectorModal();
+                }
+            } catch (e) {
+                console.warn('Link de perfil inválido');
+            }
+        }
+
+        function openFriendInspectorModal() {
+            if (!friendInspectData) return;
+            const d = friendInspectData;
+            const cls = CLASSES[d.c] || CLASSES.warrior;
+            
+            const frCard = document.getElementById('friend-inspect-card');
+            const frAvatar = document.getElementById('fr-avatar');
+            const frSub = document.getElementById('fr-subtitle');
+            applyPreviewThemeStyles(frCard, frAvatar, frSub, d.th || 'default');
+
+            if (d.a && (d.a.startsWith('data:image') || d.a.startsWith('http'))) {
+                frAvatar.innerHTML = `<img src="${d.a}" class="w-full h-full object-cover rounded-2xl">`;
+            } else {
+                frAvatar.textContent = d.a || '⚔️';
+            }
+
+            document.getElementById('fr-name').textContent = d.n;
+            const tEl = document.getElementById('fr-title');
+            tEl.textContent = `🎖️ ${d.t || 'Aventureiro'}`;
+            tEl.className = `inline-block mt-1 text-xs font-extrabold px-3 py-1 rounded-full border rarity-${d.tr || 'rare'}`;
+            frSub.textContent = `Nível ${d.l} • ${cls.label} • ${d.ac} Conquistas`;
+            document.getElementById('fr-streak').textContent = `🔥 ${d.s}d`;
+            document.getElementById('fr-artifacts').textContent = `🏺 ${d.ar}/35`;
+            document.getElementById('fr-bosses').textContent = `💀 ${d.b}`;
+
+            const showcase = document.getElementById('fr-showcase-icons');
+            const items = [];
+            if (d.p) items.push(d.p);
+            if (d.icons && d.icons.length) items.push(...d.icons);
+
+            showcase.innerHTML = items.length
+                ? items.map(ic => `<span class="w-10 h-10 rounded-xl bg-mythic-card border border-mythic-border flex items-center justify-center">${ic}</span>`).join('')
+                : `<span class="text-xs text-gray-500">Nenhuma relíquia equipada ainda.</span>`;
+
+            openModal('modal-friend-inspect');
+        }
+
+        function dismissFriendBanner() {
+            document.getElementById('friend-showcase-banner').classList.add('hidden');
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        function drawThemeAtmosphere(ctx, tv) {
+            const grad = ctx.createLinearGradient(0, 0, 800, 440);
+            grad.addColorStop(0, tv.bgStops[0]);
+            grad.addColorStop(0.52, tv.bgStops[1]);
+            grad.addColorStop(1, tv.bgStops[2]);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 800, 440);
+
+            const rad1 = ctx.createRadialGradient(670, 55, 10, 670, 55, 340);
+            rad1.addColorStop(0, tv.glow1);
+            rad1.addColorStop(1, 'transparent');
+            ctx.fillStyle = rad1;
+            ctx.fillRect(0, 0, 800, 440);
+
+            const rad2 = ctx.createRadialGradient(130, 390, 10, 130, 390, 320);
+            rad2.addColorStop(0, tv.glow2);
+            rad2.addColorStop(1, 'transparent');
+            ctx.fillStyle = rad2;
+            ctx.fillRect(0, 0, 800, 440);
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
+            ctx.lineWidth = 1;
+            for (let i = -440; i < 900; i += 48) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i + 440, 440);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            ctx.save();
+            if (tv.motif === 'sun') {
+                const sunX = 710, sunY = 45;
+                const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 210);
+                sunGlow.addColorStop(0, 'rgba(255, 255, 220, 0.95)');
+                sunGlow.addColorStop(0.18, 'rgba(251, 191, 36, 0.65)');
+                sunGlow.addColorStop(0.45, 'rgba(245, 158, 11, 0.22)');
+                sunGlow.addColorStop(1, 'transparent');
+                ctx.fillStyle = sunGlow;
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, 210, 0, Math.PI * 2);
+                ctx.fill();
+
+                for (let a = 0; a < Math.PI * 2; a += Math.PI / 10) {
+                    ctx.beginPath();
+                    ctx.moveTo(sunX, sunY);
+                    ctx.arc(sunX, sunY, 230, a, a + 0.06);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(254, 240, 138, 0.11)';
+                    ctx.fill();
+                }
+            } else if (tv.motif === 'bubbles') {
+                const bubbles = [[650,90,14],[710,160,9],[600,190,18],[735,280,12],[540,70,7],[680,340,16],[120,350,11]];
+                bubbles.forEach(([bx, by, r]) => {
+                    ctx.beginPath();
+                    ctx.arc(bx, by, r, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(103, 232, 249, 0.28)';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                    ctx.fillStyle = 'rgba(34, 211, 238, 0.08)';
+                    ctx.fill();
+                });
+            } else if (tv.motif === 'embers') {
+                const embers = [[620,380,4],[680,320,3],[730,240,5],[590,260,3],[710,130,4],[640,95,3],[540,350,4],[750,370,3]];
+                embers.forEach(([ex, ey, r]) => {
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(251, 146, 60, 0.65)';
+                    ctx.shadowColor = '#f43f5e';
+                    ctx.shadowBlur = 10;
+                    ctx.fill();
+                });
+            } else if (tv.motif === 'leaves') {
+                const spores = [[630,90,4],[700,150,5],[570,210,3],[730,290,4],[610,350,5],[680,60,3],[520,130,4]];
+                spores.forEach(([sx, sy, r]) => {
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(110, 231, 183, 0.55)';
+                    ctx.shadowColor = '#10b981';
+                    ctx.shadowBlur = 12;
+                    ctx.fill();
+                });
+            } else if (tv.motif === 'snow') {
+                const flakes = [[630,85,10],[715,140,14],[580,200,8],[730,260,12],[650,330,9],[530,95,7]];
+                flakes.forEach(([fx, fy, r]) => {
+                    ctx.strokeStyle = 'rgba(224, 242, 254, 0.35)';
+                    ctx.lineWidth = 1.5;
+                    for (let k = 0; k < 3; k++) {
+                        const ang = (k * Math.PI) / 3;
+                        ctx.beginPath();
+                        ctx.moveTo(fx - Math.cos(ang) * r, fy - Math.sin(ang) * r);
+                        ctx.lineTo(fx + Math.cos(ang) * r, fy + Math.sin(ang) * r);
+                        ctx.stroke();
+                    }
+                });
+            } else if (tv.motif === 'void') {
+                [55, 95, 135].forEach((r, idx) => {
+                    ctx.beginPath();
+                    ctx.arc(695, 115, r, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(232, 121, 249, ${0.28 - idx * 0.07})`;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                });
+            } else if (tv.motif === 'runes') {
+                ctx.strokeStyle = 'rgba(217, 170, 95, 0.22)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(580, 50, 170, 170);
+                ctx.save();
+                ctx.translate(665, 135);
+                ctx.rotate(Math.PI / 4);
+                ctx.strokeRect(-60, -60, 120, 120);
+                ctx.restore();
+            } else {
+                const stars = [[620,65,2.5],[695,95,3],[740,55,2],[560,120,2],[660,175,2.5],[730,210,2],[590,235,1.8],[710,330,2.5]];
+                stars.forEach(([sx, sy, r]) => {
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+                    ctx.fill();
+                });
+            }
+            ctx.restore();
+
+            ctx.strokeStyle = tv.border;
+            ctx.lineWidth = 6;
+            ctx.strokeRect(14, 14, 772, 412);
+
+            ctx.strokeStyle = tv.innerBorder;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(24, 24, 752, 392);
+        }
+
+        function downloadHeroCardPNG() {
+            const canvas = document.getElementById('hero-card-canvas');
+            const ctx = canvas.getContext('2d');
+            const h = state.hero;
+            const cls = CLASSES[h.heroClass] || CLASSES.warrior;
+            const allAchs = getAllAchievements();
+            const equippedAch = h.equippedTitleId ? allAchs.find(a => a.id === h.equippedTitleId) : null;
+            const titleText = equippedAch ? equippedAch.titleReward : 'Sem Título';
+            const activeThemeId = h.activeTheme || 'default';
+            const tv = getThemeVisual(activeThemeId);
+            const themeObj = THEMES_CATALOG.find(t => t.id === activeThemeId) || THEMES_CATALOG[0];
+
+            drawThemeAtmosphere(ctx, tv);
+
+            ctx.fillStyle = tv.headerColor;
+            ctx.font = 'bold 17px Inter, sans-serif';
+            ctx.fillText(`QUESTLIFE 5.0 • ${themeObj.name.toUpperCase()}`, 45, 58);
+
+            ctx.fillStyle = tv.boxBg;
+            ctx.fillRect(45, 85, 130, 130);
+            ctx.strokeStyle = tv.avatarBorder;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(45, 85, 130, 130);
+
+            if (h.avatar && (h.avatar.startsWith('data:image') || h.avatar.startsWith('http'))) {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = function() {
+                    ctx.drawImage(img, 45, 85, 130, 130);
+                    finishCardDraw(ctx, h, cls, titleText, tv);
+                };
+                img.onerror = function() {
+                    ctx.font = '74px sans-serif';
+                    ctx.fillText('⚔️', 68, 175);
+                    finishCardDraw(ctx, h, cls, titleText, tv);
+                };
+                img.src = h.avatar;
+            } else {
+                ctx.font = '74px sans-serif';
+                ctx.fillText(h.avatar || '⚔️', 68, 175);
+                finishCardDraw(ctx, h, cls, titleText, tv);
+            }
+        }
+
+        function finishCardDraw(ctx, h, cls, titleText, tv) {
+            tv = tv || getThemeVisual(h.activeTheme || 'default');
+            const totalAchs = getAllAchievements().length;
+
+            ctx.fillStyle = tv.nameColor;
+            ctx.font = 'bold 38px Inter, sans-serif';
+            ctx.fillText(`${h.name} (Nível ${h.level})`, 205, 130);
+
+            ctx.fillStyle = tv.titleColor;
+            ctx.font = 'bold 24px Inter, sans-serif';
+            ctx.fillText(`🎖️ "${titleText}"`, 205, 172);
+
+            ctx.fillStyle = tv.subColor;
+            ctx.font = '20px Inter, sans-serif';
+            ctx.fillText(`${cls.label}   •   🔥 ${h.streak} dias seguidos`, 205, 210);
+
+            const boxes = [
+                { label: 'RELÍQUIAS', val: `${state.artifacts.length}/${ARTIFACTS.length}`, color: tv.stats[0] },
+                { label: 'CONQUISTAS', val: `${state.achievementsUnlocked.length}/${totalAchs}`, color: tv.stats[1] },
+                { label: 'CHEFES', val: `${state.stats.bosses}`, color: tv.stats[2] }
+            ];
+            boxes.forEach((bx, idx) => {
+                const bxX = 45 + idx * 245;
+                ctx.fillStyle = tv.boxBg;
+                ctx.fillRect(bxX, 255, 225, 125);
+                ctx.strokeStyle = tv.boxBorder;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(bxX, 255, 225, 125);
+
+                ctx.fillStyle = bx.color;
+                ctx.font = 'bold 36px Inter, sans-serif';
+                ctx.fillText(bx.val, bxX + 25, 315);
+
+                ctx.fillStyle = tv.labelColor;
+                ctx.font = 'bold 15px Inter, sans-serif';
+                ctx.fillText(bx.label, bxX + 25, 350);
+            });
+
+            const canvas = document.getElementById('hero-card-canvas');
+            const link = document.createElement('a');
+            link.download = `questlife_heroi_${h.name.toLowerCase().replace(/\s+/g, '_')}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('📸 Carta PNG baixada com o tema visual ativo!', 'gold');
+        }
+
+        const RING_CIRC = 2 * Math.PI * 52;
+        let pomoSec = 25 * 60;
+        let pomoMax = 25 * 60;
+        let pomoType = 'focus';
+        let pomoInterval = null;
+
+        function setPomoMode(mins, type) {
+            if (pomoInterval) clearInterval(pomoInterval);
+            pomoInterval = null;
+            pomoType = type;
+            pomoSec = mins * 60;
+            pomoMax = mins * 60;
+
+            document.querySelectorAll('.pomo-mode-btn').forEach(b => {
+                b.className = 'pomo-mode-btn py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition';
+            });
+            document.getElementById(`pomo-btn-${mins}`).className = 'pomo-mode-btn py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+
+            const tag = document.getElementById('pomo-reward-tag');
+            tag.textContent = type === 'focus' ? '+45 XP • +22 🪙' : type === 'epic' ? '+100 XP • +50 🪙' : 'Pausa';
+            document.getElementById('pomo-toggle-btn').textContent = '▶ Iniciar Foco';
+            document.getElementById('pomo-status').textContent = 'Pronto';
+            updatePomoUI();
+        }
+
+        function updatePomoUI() {
+            const m = String(Math.floor(pomoSec / 60)).padStart(2, '0');
+            const s = String(pomoSec % 60).padStart(2, '0');
+            document.getElementById('pomo-display').textContent = `${m}:${s}`;
+            const circle = document.getElementById('pomo-circle');
+            circle.style.strokeDashoffset = RING_CIRC * (1 - (pomoSec / pomoMax));
+        }
+
+        function togglePomodoro() {
+            const btn = document.getElementById('pomo-toggle-btn');
+            if (pomoInterval) {
+                clearInterval(pomoInterval);
+                pomoInterval = null;
+                btn.textContent = '▶ Continuar';
+                document.getElementById('pomo-status').textContent = 'Pausado';
+                return;
+            }
+            SFX.init();
+            btn.textContent = '⏸ Pausar';
+            document.getElementById('pomo-status').textContent = pomoType === 'break' ? 'Descansando' : 'Focando';
+            pomoInterval = setInterval(() => {
+                pomoSec -= 1;
+                updatePomoUI();
+                if (pomoSec <= 0) {
+                    clearInterval(pomoInterval);
+                    pomoInterval = null;
+                    if (pomoType !== 'break') {
+                        const xp = pomoType === 'epic' ? 100 : 45;
+                        const gold = pomoType === 'epic' ? 50 : 22;
+                        const dmg = pomoType === 'epic' ? 130 : 60;
+                        grantTaskRewards(xp, gold, dmg, 'Estudos', null, pomoType === 'epic');
+                        state.stats.pomos += 1;
+                        checkAutoAchievements();
+                        saveState();
+                        renderAll();
+                        showToast('⏱️ Sessão Pomodoro concluída!', 'gold');
+                    } else {
+                        SFX.play('coin');
+                        showToast('☕ Pausa finalizada!', 'info');
+                    }
+                    resetPomodoro();
+                }
+            }, 1000);
+        }
+
+        function resetPomodoro() {
+            if (pomoInterval) clearInterval(pomoInterval);
+            pomoInterval = null;
+            pomoSec = pomoMax;
+            updatePomoUI();
+            document.getElementById('pomo-toggle-btn').textContent = '▶ Iniciar Foco';
+            document.getElementById('pomo-status').textContent = 'Pronto';
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-section').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+            const active = document.getElementById(`tab-${tab}`);
+            active.classList.remove('hidden');
+            active.classList.add('flex');
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                btn.className = 'nav-tab-btn py-2.5 px-1 sm:px-2 rounded-xl font-bold text-[11px] sm:text-xs flex flex-col sm:flex-row items-center justify-center gap-1 transition text-gray-400 hover:text-white hover:bg-mythic-bg/60 relative';
+            });
+            document.getElementById(`tab-btn-${tab}`).className = 'nav-tab-btn py-2.5 px-1 sm:px-2 rounded-xl font-bold text-[11px] sm:text-xs flex flex-col sm:flex-row items-center justify-center gap-1 transition bg-mythic-purple text-white shadow-lg shadow-purple-600/25 relative';
+        }
+
+        function buildAvatarGrid() {
+            const grid = document.getElementById('avatar-selector-grid');
+            grid.innerHTML = AVATARS.map(av => `
+                <button type="button" onclick="selectAvatar('${av}')" class="av-pick text-2xl p-2 rounded-xl bg-mythic-bg border border-mythic-border hover:border-purple-500 transition">${av}</button>
+            `).join('');
+        }
+
+        function selectAvatar(av) {
+            tempAvatar = av;
+            document.querySelectorAll('.av-pick').forEach(b => {
+                b.classList.remove('border-purple-500', 'bg-purple-900/30');
+                if (b.textContent === av) b.classList.add('border-purple-500', 'bg-purple-900/30');
+            });
+        }
+
+        function loadCustomAvatar(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tempAvatar = e.target.result;
+                showToast('📸 Foto carregada com sucesso! Clique em Salvar.', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function openModal(id) {
+            if (id === 'modal-profile') {
+                document.getElementById('prof-name-input').value = state.hero.name;
+                const r = document.querySelector(`input[name="heroClassRadio"][value="${state.hero.heroClass}"]`);
+                if (r) r.checked = true;
+                selectAvatar(state.hero.avatar);
+            }
+            if (id === 'modal-backup') {
+                resetConfirmStep = false;
+                const btn = document.getElementById('btn-reset-confirm');
+                if (btn) btn.textContent = '🗑️ Resetar Progresso (Zerar Tudo)';
+            }
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function saveHeroProfile() {
+            const n = document.getElementById('prof-name-input').value.trim();
+            if (n) state.hero.name = n;
+            state.hero.heroClass = document.querySelector('input[name="heroClassRadio"]:checked')?.value || 'warrior';
+            state.hero.avatar = tempAvatar;
+            saveState();
+            renderAll();
+            closeModal('modal-profile');
+            showToast('Perfil salvo!', 'success');
+        }
+
+        function openBossRenameModal() {
+            document.getElementById('boss-name-input').value = state.boss.name;
+            openModal('modal-boss');
+        }
+
+        function saveBossName() {
+            const n = document.getElementById('boss-name-input').value.trim();
+            if (n) {
+                state.boss.name = n;
+                saveState();
+                renderBossCard();
+            }
+            closeModal('modal-boss');
+        }
+
+        function toggleSound() {
+            state.settings.sound = !state.settings.sound;
+            const btn = document.getElementById('btn-sound');
+            btn.innerHTML = state.settings.sound ? '<i data-lucide="volume-2" class="w-4 h-4"></i>' : '<i data-lucide="volume-x" class="w-4 h-4 text-gray-500"></i>';
+            lucide.createIcons();
+            if (state.settings.sound) SFX.play('coin');
+            saveState();
+        }
+
+        function exportSave() {
+            const data = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const a = document.createElement('a');
+            a.href = data;
+            a.download = `questlife_v5_${state.hero.name.toLowerCase().replace(/\s+/g, '_')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        function importSave(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (parsed && parsed.hero) {
+                        state = parsed;
+                        applyActiveTheme();
+                        saveState();
+                        renderAll();
+                        closeModal('modal-backup');
+                        showToast('Save carregado com sucesso!', 'gold');
+                    }
+                } catch (err) {
+                    showToast('Arquivo inválido.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function handleResetProgressClick() {
+            const btn = document.getElementById('btn-reset-confirm');
+            if (!resetConfirmStep) {
+                resetConfirmStep = true;
+                btn.textContent = '⚠️ Clique novamente para confirmar ZERAR TUDO';
+                btn.classList.add('bg-rose-600', 'text-white');
+                return;
+            }
+            state = getDefaultState();
+            applyActiveTheme();
+            saveState();
+            renderAll();
+            closeModal('modal-backup');
+            showToast('Progresso zerado! Você começou do Nível 1 com 0 moedas.', 'info');
+        }
+
+        function spawnFloatingText(x, y, text, isCrit) {
+            const layer = document.getElementById('floating-layer');
+            const el = document.createElement('div');
+            el.textContent = text;
+            el.className = `fixed font-black text-xs sm:text-sm drop-shadow-[0_3px_8px_rgba(0,0,0,0.95)] animate-float-dmg z-50 whitespace-nowrap ${isCrit ? 'text-cyan-300 scale-110' : 'text-amber-300'}`;
+            el.style.left = `${Math.min(window.innerWidth - 230, Math.max(12, x - 60))}px`;
+            el.style.top = `${Math.max(20, y - 25)}px`;
+            layer.appendChild(el);
+            setTimeout(() => el.remove(), 1400);
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+            }
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
+                gold: 'bg-amber-950/95 border-amber-500 text-amber-200',
+                purple: 'bg-purple-950/95 border-purple-500 text-purple-200',
+                cyan: 'bg-cyan-950/95 border-cyan-500 text-cyan-200',
+                error: 'bg-rose-950/95 border-rose-500 text-rose-200',
+                info: 'bg-gray-900/95 border-purple-500/40 text-gray-200'
+            };
+            toast.className = `px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-semibold backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t]));
+        }
+    </script>
+</body>
+</html>
